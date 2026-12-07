@@ -1,18 +1,15 @@
 import sqlite3
 
 from auth import login, register
-from database.schema import create_tables
-from media import (
-    add_media,
-    delete_media,
-    edit_media,
+from backlog import (
     filter_media,
-    log_progress,
     search_media,
     show_backlog,
     show_dashboard,
     show_history,
 )
+from database.schema import create_tables
+from media import add_media, delete_media, edit_media, log_progress
 
 
 def main_menu(user):

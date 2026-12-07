@@ -1,0 +1,119 @@
+from constants import MEDIA_TYPES, STATUSES
+from database.connection import connect_db
+from helpers import choose_from_list
+
+
+def show_backlog(user_id, keyword="", media_type="", status=""):
+    with connect_db() as db:
+        rows = db.execute(
+            """
+            SELECT media_list.list_id, media_list.status, media_list.priority,
+                   media_list.current_progress, media_list.score, media_list.notes,
+                   media.media_id, media.title, media.media_type,
+                   media.total_progress, media.progress_unit
+            FROM media_list
+            JOIN media ON media_list.media_id = media.media_id
+            WHERE media_list.user_id = ?
+            ORDER BY media_list.updated_at DESC
+            """,
+            (user_id,),
+        ).fetchall()
+
+    results = []
+    for row in rows:
+        if keyword != "" and keyword.lower() not in row["title"].lower():
+            continue
+        if media_type != "" and row["media_type"] != media_type:
+            continue
+        if status != "" and row["status"] != status:
+            continue
+        results.append(row)
+
+    if len(results) == 0:
+        print("\nBelum ada media yang cocok.")
+        return
+
+    print("\n=== Daftar Media ===")
+    for row in results:
+        if row["total_progress"] is None:
+            total_text = "-"
+        else:
+            total_text = str(row["total_progress"])
+
+        if row["progress_unit"] is None:
+            unit = ""
+        else:
+            unit = row["progress_unit"]
+
+        print(f"\n[{row['list_id']}] {row['title']} ({row['media_type']})")
+        print(f"    Status    : {row['status']}")
+        print(f"    Prioritas : {row['priority']}")
+        print(f"    Progres   : {row['current_progress']}/{total_text} {unit}")
+
+        if row["score"] is not None:
+            print(f"    Skor      : {row['score']}")
+        if row["notes"] is not None and row["notes"] != "":
+            print(f"    Catatan   : {row['notes']}")
+
+
+def show_dashboard(user_id):
+    with connect_db() as db:
+        rows = db.execute(
+            "SELECT status, COUNT(*) AS total FROM media_list WHERE user_id = ? GROUP BY status",
+            (user_id,),
+        ).fetchall()
+
+        total_row = db.execute(
+            "SELECT COUNT(*) AS total FROM media_list WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()
+
+    print("\n=== Dashboard ===")
+    print(f"Total media: {total_row['total']}")
+
+    for status in STATUSES:
+        count = 0
+        for row in rows:
+            if row["status"] == status:
+                count = row["total"]
+        print(f"{status}: {count}")
+
+
+def show_history(user_id):
+    with connect_db() as db:
+        rows = db.execute(
+            """
+            SELECT media_list.list_id, media_list.completed_at,
+                   media.title, media.media_type
+            FROM media_list
+            JOIN media ON media_list.media_id = media.media_id
+            WHERE media_list.user_id = ? AND media_list.status = 'Selesai'
+            ORDER BY media_list.completed_at DESC
+            """,
+            (user_id,),
+        ).fetchall()
+
+    if len(rows) == 0:
+        print("\nBelum ada media yang selesai.")
+        return
+
+    print("\n=== Riwayat Selesai ===")
+    for row in rows:
+        print(f"[{row['list_id']}] {row['title']} ({row['media_type']}) - selesai {row['completed_at']}")
+
+
+def search_media(user_id):
+    keyword = input("\nKata kunci judul: ").strip()
+    show_backlog(user_id, keyword=keyword)
+
+
+def filter_media(user_id):
+    media_type = choose_from_list("Jenis media:", ["Semua"] + MEDIA_TYPES)
+    if media_type == "Semua":
+        media_type = ""
+
+    status = choose_from_list("Status:", ["Semua"] + STATUSES)
+    if status == "Semua":
+        status = ""
+
+    show_backlog(user_id, media_type=media_type, status=status)
