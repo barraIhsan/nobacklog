@@ -1,81 +1,12 @@
+from constants import MEDIA_TYPES, PRIORITIES, STATUSES
 from database.connection import connect_db
-
-MEDIA_TYPES = ["Buku", "Manga", "Anime", "Film", "Serial TV", "Game", "Musik"]
-STATUSES = ["Ingin Dinikmati", "Sedang Dinikmati", "Ditunda", "Selesai"]
-PRIORITIES = ["Rendah", "Sedang", "Tinggi"]
-
-
-def choose_from_list(title, options):
-    # Show a numbered list and return the chosen text.
-    print(title)
-    number = 1
-    for option in options:
-        print(f"{number}. {option}")
-        number = number + 1
-
-    while True:
-        choice = input(f"Pilih (1-{len(options)}): ").strip()
-        if choice.isdigit():
-            index = int(choice) - 1
-            if index >= 0 and index < len(options):
-                return options[index]
-        print("Pilihan tidak valid.")
-
-
-def choose_option_with_keep(title, options, current):
-    # Same as choose_from_list, but empty input keeps the old value.
-    print(f"{title} (sekarang: {current})")
-    number = 1
-    for option in options:
-        print(f"{number}. {option}")
-        number = number + 1
-
-    while True:
-        choice = input("Pilih nomor (kosongkan untuk tetap): ").strip()
-        if choice == "":
-            return current
-        if choice.isdigit():
-            index = int(choice) - 1
-            if index >= 0 and index < len(options):
-                return options[index]
-        print("Pilihan tidak valid.")
-
-
-def ask_number(text):
-    # Return a number, or None if the user leaves it empty.
-    while True:
-        value = input(text).strip()
-        if value == "":
-            return None
-        if value.isdigit():
-            return int(value)
-        print("Masukkan angka yang benar.")
-
-
-def ask_score_with_keep(text, current):
-    if current is None:
-        current_text = ""
-    else:
-        current_text = str(current)
-
-    while True:
-        value = input(f"{text} [{current_text}]: ").strip()
-        if value == "":
-            return current
-        try:
-            return float(value)
-        except ValueError:
-            print("Masukkan angka yang benar.")
-
-
-def input_with_keep(text, current):
-    if current is None:
-        current = ""
-
-    value = input(f"{text} [{current}]: ").strip()
-    if value == "":
-        return current
-    return value
+from helpers import (
+    ask_number,
+    ask_score_with_keep,
+    choose_from_list,
+    choose_option_with_keep,
+    input_with_keep,
+)
 
 
 def add_media(user_id):
@@ -126,59 +57,6 @@ def add_media(user_id):
             )
 
     print(f"Media '{title}' berhasil ditambahkan.")
-
-
-def show_backlog(user_id, keyword="", media_type="", status=""):
-    with connect_db() as db:
-        rows = db.execute(
-            """
-            SELECT media_list.list_id, media_list.status, media_list.priority,
-                   media_list.current_progress, media_list.score, media_list.notes,
-                   media.media_id, media.title, media.media_type,
-                   media.total_progress, media.progress_unit
-            FROM media_list
-            JOIN media ON media_list.media_id = media.media_id
-            WHERE media_list.user_id = ?
-            ORDER BY media_list.updated_at DESC
-            """,
-            (user_id,),
-        ).fetchall()
-
-    results = []
-    for row in rows:
-        if keyword != "" and keyword.lower() not in row["title"].lower():
-            continue
-        if media_type != "" and row["media_type"] != media_type:
-            continue
-        if status != "" and row["status"] != status:
-            continue
-        results.append(row)
-
-    if len(results) == 0:
-        print("\nBelum ada media yang cocok.")
-        return
-
-    print("\n=== Daftar Media ===")
-    for row in results:
-        if row["total_progress"] is None:
-            total_text = "-"
-        else:
-            total_text = str(row["total_progress"])
-
-        if row["progress_unit"] is None:
-            unit = ""
-        else:
-            unit = row["progress_unit"]
-
-        print(f"\n[{row['list_id']}] {row['title']} ({row['media_type']})")
-        print(f"    Status    : {row['status']}")
-        print(f"    Prioritas : {row['priority']}")
-        print(f"    Progres   : {row['current_progress']}/{total_text} {unit}")
-
-        if row["score"] is not None:
-            print(f"    Skor      : {row['score']}")
-        if row["notes"] is not None and row["notes"] != "":
-            print(f"    Catatan   : {row['notes']}")
 
 
 def edit_media(user_id):
@@ -342,66 +220,3 @@ def log_progress(user_id):
             print("Progres tersimpan. Media ditandai Selesai.")
         else:
             print("Progres berhasil disimpan.")
-
-
-def show_dashboard(user_id):
-    with connect_db() as db:
-        rows = db.execute(
-            "SELECT status, COUNT(*) AS total FROM media_list WHERE user_id = ? GROUP BY status",
-            (user_id,),
-        ).fetchall()
-
-        total_row = db.execute(
-            "SELECT COUNT(*) AS total FROM media_list WHERE user_id = ?",
-            (user_id,),
-        ).fetchone()
-
-    print("\n=== Dashboard ===")
-    print(f"Total media: {total_row['total']}")
-
-    for status in STATUSES:
-        count = 0
-        for row in rows:
-            if row["status"] == status:
-                count = row["total"]
-        print(f"{status}: {count}")
-
-
-def show_history(user_id):
-    with connect_db() as db:
-        rows = db.execute(
-            """
-            SELECT media_list.list_id, media_list.completed_at,
-                   media.title, media.media_type
-            FROM media_list
-            JOIN media ON media_list.media_id = media.media_id
-            WHERE media_list.user_id = ? AND media_list.status = 'Selesai'
-            ORDER BY media_list.completed_at DESC
-            """,
-            (user_id,),
-        ).fetchall()
-
-    if len(rows) == 0:
-        print("\nBelum ada media yang selesai.")
-        return
-
-    print("\n=== Riwayat Selesai ===")
-    for row in rows:
-        print(f"[{row['list_id']}] {row['title']} ({row['media_type']}) - selesai {row['completed_at']}")
-
-
-def search_media(user_id):
-    keyword = input("\nKata kunci judul: ").strip()
-    show_backlog(user_id, keyword=keyword)
-
-
-def filter_media(user_id):
-    media_type = choose_from_list("Jenis media:", ["Semua"] + MEDIA_TYPES)
-    if media_type == "Semua":
-        media_type = ""
-
-    status = choose_from_list("Status:", ["Semua"] + STATUSES)
-    if status == "Semua":
-        status = ""
-
-    show_backlog(user_id, media_type=media_type, status=status)
