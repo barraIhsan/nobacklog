@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS media_list (
     list_id          INTEGER PRIMARY KEY,
     user_id          INTEGER NOT NULL,
     media_id         INTEGER NOT NULL,
-    status           TEXT NOT NULL DEFAULT 'planning',
+    status           TEXT NOT NULL DEFAULT 'Ingin Dinikmati',
     priority         TEXT,
     current_progress INTEGER NOT NULL DEFAULT 0,
     score            REAL,
