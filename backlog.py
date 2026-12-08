@@ -1,10 +1,16 @@
-from constants import MEDIA_TYPES, STATUSES
+from constants import MEDIA_TYPES, STATUSES, PRIORITIES
 from database.connection import connect_db
 from genres import get_genre_names
 from helpers import choose_from_list
 
 
-def show_backlog(user_id, keyword="", media_type="", status=""):
+def show_backlog(
+    user_id,
+    keyword="",
+    media_type="",
+    status="",
+    priority_order=""
+):
     with connect_db() as db:
         rows = db.execute(
             """
@@ -28,7 +34,26 @@ def show_backlog(user_id, keyword="", media_type="", status=""):
             continue
         if status != "" and row["status"] != status:
             continue
+                   
         results.append(row)
+
+    # Sorting berdasarkan priorita
+    if priority_order in ("asc", "desc"):
+        priority_rank = {
+            priority: index
+            for index, priority in enumerate(PRIORITIES)
+        }
+
+        results.sort(
+            key=lambda row: (
+                row["priority"] not in priority_rank,
+                (
+                    -priority_rank.get(row["priority"], 0)
+                    if priority_order == "desc"
+                    else priority_rank.get(row["priority"], len(PRIORITIES))
+                )
+            )
+        )
 
     if len(results) == 0:
         print("\nBelum ada media yang cocok.")
@@ -123,3 +148,20 @@ def filter_media(user_id):
         status = ""
 
     show_backlog(user_id, media_type=media_type, status=status)
+
+def sort_media(user_id):
+    print("\n=== Urutkan Prioritas ===")
+    print("1. Tinggi ke Rendah")
+    print("2. Rendah ke Tinggi")
+
+    choice = input("Pilih urutan: ").strip()
+
+    if choice == "1":
+        show_backlog(user_id, priority_order="desc")
+
+    elif choice == "2":
+        show_backlog(user_id, priority_order="asc")
+
+    else:
+        print("Pilihan tidak valid.")
+        
