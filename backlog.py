@@ -1,5 +1,6 @@
 from constants import MEDIA_TYPES, STATUSES
 from database.connection import connect_db
+from genres import get_genre_names
 from helpers import choose_from_list
 
 
@@ -48,6 +49,11 @@ def show_backlog(user_id, keyword="", media_type="", status=""):
         print(f"\n[{row['list_id']}] {row['title']} ({row['media_type']})")
         print(f"    Status    : {row['status']}")
         print(f"    Prioritas : {row['priority']}")
+
+        genre_names = get_genre_names(row["media_id"])
+        if len(genre_names) > 0:
+            print("    Genre     : " + ", ".join(genre_names))
+
         print(f"    Progres   : {row['current_progress']}/{total_text} {unit}")
 
         if row["score"] is not None:
