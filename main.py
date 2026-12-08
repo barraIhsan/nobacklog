@@ -9,6 +9,7 @@ from backlog import (
     show_history,
 )
 from database.schema import create_tables
+from genres import add_genre, show_genres
 from media import add_media, delete_media, edit_media, log_progress
 
 
@@ -24,7 +25,8 @@ def main_menu(user):
         print("7. Cari Media")
         print("8. Filter Media")
         print("9. Riwayat Selesai")
-        print("10. Logout")
+        print("10. Kelola Genre")
+        print("11. Logout")
 
         choice = input("Pilih menu: ").strip()
 
@@ -47,7 +49,28 @@ def main_menu(user):
         elif choice == "9":
             show_history(user["user_id"])
         elif choice == "10":
+            genre_menu()
+        elif choice == "11":
             print("Logout berhasil.")
+            break
+        else:
+            print("Pilihan tidak valid.")
+
+
+def genre_menu():
+    while True:
+        print("\n=== Kelola Genre ===")
+        print("1. Lihat Genre")
+        print("2. Tambah Genre")
+        print("3. Kembali")
+
+        choice = input("Pilih menu: ").strip()
+
+        if choice == "1":
+            show_genres()
+        elif choice == "2":
+            add_genre()
+        elif choice == "3":
             break
         else:
             print("Pilihan tidak valid.")

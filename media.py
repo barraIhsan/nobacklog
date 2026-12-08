@@ -1,5 +1,6 @@
 from constants import MEDIA_TYPES, PRIORITIES, STATUSES
 from database.connection import connect_db
+from genres import choose_genres, replace_media_genres
 from helpers import (
     ask_number,
     ask_score_with_keep,
@@ -26,6 +27,7 @@ def add_media(user_id):
     status = choose_from_list("Status:", STATUSES)
     priority = choose_from_list("Prioritas:", PRIORITIES)
     notes = input("Catatan (boleh kosong): ").strip()
+    genre_ids = choose_genres()
 
     with connect_db() as db:
         cursor = db.execute(
@@ -56,6 +58,9 @@ def add_media(user_id):
                 (list_id,),
             )
 
+    if len(genre_ids) > 0:
+        replace_media_genres(media_id, genre_ids)
+
     print(f"Media '{title}' berhasil ditambahkan.")
 
 
@@ -64,6 +69,8 @@ def edit_media(user_id):
     list_id = ask_number("Masukkan ID media yang ingin diubah: ")
     if list_id is None:
         return
+
+    genre_ids = None
 
     with connect_db() as db:
         item = db.execute(
@@ -86,6 +93,10 @@ def edit_media(user_id):
         priority = choose_option_with_keep("Prioritas", PRIORITIES, item["priority"])
         score = ask_score_with_keep("Skor", item["score"])
         notes = input_with_keep("Catatan", item["notes"])
+
+        change_genres = input("Ubah genre? (y/n): ").strip().lower()
+        if change_genres == "y":
+            genre_ids = choose_genres()
 
         db.execute(
             "UPDATE media SET title = ? WHERE media_id = ?",
@@ -111,6 +122,9 @@ def edit_media(user_id):
                 "UPDATE media_list SET completed_at = NULL WHERE list_id = ?",
                 (list_id,),
             )
+
+    if genre_ids is not None:
+        replace_media_genres(item["media_id"], genre_ids)
 
     print("Media berhasil diubah.")
 
