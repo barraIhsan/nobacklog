@@ -1,6 +1,6 @@
 import sqlite3
 
-from auth import login, register, guest_login
+from auth import login, register, guest_login,show_profile,edit_profile,change_password
 from backlog import (
     filter_media,
     search_media,
@@ -28,7 +28,8 @@ def main_menu(user):
         print("9. Urutkan Prioritas")
         print("10. Riwayat Selesai")
         print("11. Kelola Genre")
-        print("12. Logout")
+        print("12. Profil")
+        print("13. Logout")
 
         choice = input("Pilih menu: ").strip()
 
@@ -55,6 +56,8 @@ def main_menu(user):
         elif choice == "11":
             genre_menu()
         elif choice == "12":
+            user = profile_menu(user)
+        elif choice == "13":
             print("Logout berhasil.")
             break
         else:
@@ -120,6 +123,26 @@ def genre_menu():
             break
         else:
             print("Pilihan tidak valid.")
+
+def profile_menu(user):
+    while True:
+        show_profile(user)
+        print("\n[1] Ubah Profil")
+        print("[2] Ubah Password")
+        print("[0] Kembali")
+
+        choice = input("\nPilih menu: ").strip()
+
+        if choice == "1":
+            user = edit_profile(user)
+        elif choice == "2":
+            change_password(user)
+        elif choice == "0":
+            break
+        else:
+            print("Pilihan tidak valid.")
+
+    return user
 
 
 def login_menu():
