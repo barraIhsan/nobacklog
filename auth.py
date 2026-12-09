@@ -14,9 +14,23 @@ def register():
     name = input("Nama lengkap: ").strip()
     email = input("Email: ").strip()
     password = input("Password: ").strip()
+    confirm_password = input("Konfirmasi password: ").strip()
+
 
     if username == "" or name == "" or email == "" or password == "":
         print("Semua data wajib diisi.")
+        return
+    if "@" in username:
+        print("Username tidak boleh mengandung karakter '@'")
+        return
+    if "@" not in email:
+        print("Format email tidak valid")
+        return
+    if len(password) < 6:
+        print("Password minimal 6 karakter")
+        return
+    if confirm_password != password:
+        print("Konfirmasi Password tidak cocok")
         return
 
     with connect_db() as db:
@@ -58,3 +72,7 @@ def login():
 
     print(f"\nSelamat datang, {user['name']}!")
     return user
+
+def guest_login():
+    print("\n* Anda sedang memakai Mode Guest (data tidak tersimpan permanen).")
+    return {"user_id": None, "name": "Guest", "role": "guest"}
