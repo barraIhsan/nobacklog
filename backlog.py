@@ -164,4 +164,22 @@ def sort_media(user_id):
 
     else:
         print("Pilihan tidak valid.")
+
+def show_media_favorite(user_id):
+    with connect_db() as db:
+        hasil_favorite = db.execute(
+            """
+            SELECT m.title, m.media_id, m.media_type
+            FROM media m
+            JOIN media_list ml ON m.media_id = ml.media_id
+            WHERE m.is_favorite = 1 AND ml.user_id = ?
+            """, [user_id]
+            ).fetchall()
+        if len(hasil_favorite) == 0:
+            print("\nBelum ada media favorite.")
+            return
+        if hasil_favorite is not None:
+            print("\n berikut list media favorite: ")
+            for row in hasil_favorite:
+                print(f" - {row['title']} ({row['media_type']})")
         

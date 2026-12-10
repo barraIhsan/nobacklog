@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS media (
     progress_unit  TEXT,
     release_date   TEXT,
     average_score  REAL,
-    popularity     REAL
+    popularity     REAL,
+    is_favorite    INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS media_list (

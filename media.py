@@ -234,3 +234,59 @@ def log_progress(user_id):
             print("Progres tersimpan. Media ditandai Selesai.")
         else:
             print("Progres berhasil disimpan.")
+
+def append_favorite(user_id):
+    print("\n=== Tambah Media ke Favorite ===")
+    list_id = ask_number("Masukkan ID media yang ingin ditambah ke favorite: ")
+    if list_id is None:
+        return
+
+    with connect_db() as db:
+        item = db.execute(
+            """
+            SELECT m.media_id, m.title
+            FROM media m
+            JOIN media_list ml ON m.media_id = ml.media_id
+            WHERE ml.list_id = ? AND ml.user_id = ?
+            """,
+            (list_id, user_id)
+        ).fetchone()
+
+        if item is None:
+            print("Media tidak ditemukan.")
+            return
+
+        db.execute(
+            "UPDATE media SET is_favorite = 1 WHERE media_id = ?",
+            (item["media_id"],),
+        )
+
+    print(f"Media '{item['title']}' dengan id: {item['media_id']} berhasil ditambahkan ke favorite.")
+
+def hapus_media_dari_favorite(user_id):
+    print("\n=== Hapus Media dari Favorite ===")
+    list_id = ask_number("Masukkan ID media yang ingin dihapus dari favorite: ")
+    if list_id is None:
+        return
+
+    with connect_db() as db:
+        item = db.execute(
+            """
+            SELECT m.media_id, m.title
+            FROM media m
+            JOIN media_list ml ON m.media_id = ml.media_id
+            WHERE ml.list_id = ? AND ml.user_id = ?
+            """,
+            (list_id, user_id)
+        ).fetchone()
+
+        if item is None:
+            print("Media tidak ditemukan.")
+            return
+
+        db.execute(
+            "UPDATE media SET is_favorite = 0 WHERE media_id = ?",
+            (item["media_id"],),
+        )
+
+    print(f"Media '{item['title']}' dengan id: {item['media_id']} berhasil dihapus dari favorite.")
