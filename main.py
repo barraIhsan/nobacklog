@@ -1,6 +1,6 @@
 import sqlite3
 
-from auth import login, register
+from auth import login, register, guest_login
 from backlog import (
     filter_media,
     search_media,
@@ -10,7 +10,7 @@ from backlog import (
     sort_media,
 )
 from database.schema import create_tables
-from genres import add_genre, show_genres
+from genres import add_genre, show_genres,delete_genre
 from media import add_media, delete_media, edit_media, log_progress
 
 
@@ -60,13 +60,53 @@ def main_menu(user):
         else:
             print("Pilihan tidak valid.")
 
+def guest_menu():
+    while True:
+        print("\n=== Menu Utama (Guest) ===")
+        print("* Anda sedang memakai Mode Guest (data hanya berlaku selama sesi ini).")
+        print("1. Dashboard")
+        print("2. Lihat Semua Media")
+        print("3. Tambah Media")
+        print("4. Ubah Media")
+        print("5. Hapus Media")
+        print("6. Catat Progres")
+        print("7. Cari Media")
+        print("8. Filter Media")
+        print("9. Urutkan Prioritas")
+        print("10. Riwayat Selesai")
+        print("11. Kelola Genre")
+        print("12. Keluar Mode Guest")
+
+        choice = input("Pilih menu: ").strip()
+
+        if choice == "1":
+            print("\n=== Dashboard (Mode Guest) ===")
+            print("* Anda sedang memakai Mode Guest.")
+            print("Total media: 0")
+            print("Ingin Dinikmati: 0")
+            print("Sedang Dinikmati: 0")
+            print("Ditunda: 0")
+            print("Selesai: 0")
+        elif choice in ("2", "3", "4", "5", "6", "7", "8", "9", "10", "11"):
+            print("\n* Fitur ini hanya tersedia untuk pengguna yang sudah Login.")
+            print("1. Ke Halaman Login / Registrasi")
+            print("2. Kembali ke Dashboard Guest")
+            sub_choice = input("Pilih opsi: ").strip()
+            if sub_choice == "1":
+                break
+        elif choice == "12":
+            print("Keluar dari Mode Guest.")
+            break
+        else:
+            print("Pilihan tidak valid.")
 
 def genre_menu():
     while True:
         print("\n=== Kelola Genre ===")
         print("1. Lihat Genre")
         print("2. Tambah Genre")
-        print("3. Kembali")
+        print("3. Hapus Genre")
+        print("4. Kembali")
 
         choice = input("Pilih menu: ").strip()
 
@@ -75,6 +115,8 @@ def genre_menu():
         elif choice == "2":
             add_genre()
         elif choice == "3":
+            delete_genre()
+        elif choice == "4":
             break
         else:
             print("Pilihan tidak valid.")
@@ -85,7 +127,8 @@ def login_menu():
         print("\n=== NoBacklog ===")
         print("1. Registrasi")
         print("2. Login")
-        print("3. Keluar")
+        print("3. Masuk sebagai Guest")
+        print("4. Keluar")
 
         choice = input("Pilih menu: ").strip()
 
@@ -96,6 +139,9 @@ def login_menu():
             if user is not None:
                 main_menu(user)
         elif choice == "3":
+            guest_login()
+            guest_menu()
+        elif choice == "4":
             print("Terima kasih!")
             break
         else:

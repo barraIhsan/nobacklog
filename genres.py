@@ -103,3 +103,44 @@ def replace_media_genres(media_id, genre_ids):
                 "INSERT INTO media_genre (media_id, genre_id) VALUES (?, ?)",
                 (media_id, genre_id),
             )
+def delete_genre():
+    print("\n=== Hapus Genre ===")
+    with connect_db() as db:
+        rows = db.execute(
+            "SELECT genre_id, genre_name FROM genre ORDER BY genre_name"
+        ).fetchall()
+
+    if len(rows) == 0:
+        print("Belum ada genre untuk dihapus.")
+        return
+
+    for row in rows:
+        print(f"[{row['genre_id']}] {row['genre_name']}")
+
+    genre_id = input("Masukkan nomor genre yang ingin dihapus: ").strip()
+    if not genre_id.isdigit():
+        print("Nomor genre harus berupa angka.")
+        return
+
+    genre_id = int(genre_id)
+
+    with connect_db() as db:
+        db.execute("PRAGMA foreign_keys = ON")
+        row = db.execute(
+            "SELECT genre_name FROM genre WHERE genre_id = ?",
+            (genre_id,),
+        ).fetchone()
+
+        if row is None:
+            print("Genre tidak ditemukan.")
+            return
+
+        confirm = input(f"Yakin hapus genre '{row['genre_name']}'? (y/n): ").strip().lower()
+        if confirm != "y":
+            print("Penghapusan dibatalkan.")
+            return
+
+        db.execute("DELETE FROM genre WHERE genre_id = ?", (genre_id,))
+
+    print(f"Genre '{row['genre_name']}' berhasil dihapus.")
+
