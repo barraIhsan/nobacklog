@@ -8,10 +8,11 @@ from backlog import (
     show_dashboard,
     show_history,
     sort_media,
+    show_media_favorite
 )
 from database.schema import create_tables
 from genres import add_genre, show_genres,delete_genre
-from media import add_media, delete_media, edit_media, log_progress
+from media import add_media, delete_media, edit_media, log_progress, append_favorite, hapus_media_dari_favorite
 
 
 def main_menu(user):
@@ -28,8 +29,11 @@ def main_menu(user):
         print("9. Urutkan Prioritas")
         print("10. Riwayat Selesai")
         print("11. Kelola Genre")
-        print("12. Profil")
-        print("13. Logout")
+        print("12. Tambah Media ke Favorite")
+        print("13. Lihat Media Favorite")
+        print("14. Hapus Media dari favorite")
+        print("15. Profil")
+        print("16. Logout")
 
         choice = input("Pilih menu: ").strip()
 
@@ -56,8 +60,14 @@ def main_menu(user):
         elif choice == "11":
             genre_menu()
         elif choice == "12":
-            user = profile_menu(user)
+            append_favorite(user["user_id"])
         elif choice == "13":
+            show_media_favorite(user["user_id"])
+        elif choice == "14":
+            hapus_media_dari_favorite(user["user_id"])
+        elif choice == "15":
+            user = profile_menu(user)
+        elif choice == "16":
             print("Logout berhasil.")
             break
         else:
@@ -78,7 +88,10 @@ def guest_menu():
         print("9. Urutkan Prioritas")
         print("10. Riwayat Selesai")
         print("11. Kelola Genre")
-        print("12. Keluar Mode Guest")
+        print("12. Tambah Media Ke Favorite")
+        print("13. Lihat Media Favorite")
+        print("14. Hapus Media dari Favorite")
+        print("15. Keluar Mode Guest")
 
         choice = input("Pilih menu: ").strip()
 
@@ -90,14 +103,14 @@ def guest_menu():
             print("Sedang Dinikmati: 0")
             print("Ditunda: 0")
             print("Selesai: 0")
-        elif choice in ("2", "3", "4", "5", "6", "7", "8", "9", "10", "11"):
+        elif choice in ("2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"):
             print("\n* Fitur ini hanya tersedia untuk pengguna yang sudah Login.")
             print("1. Ke Halaman Login / Registrasi")
             print("2. Kembali ke Dashboard Guest")
             sub_choice = input("Pilih opsi: ").strip()
             if sub_choice == "1":
                 break
-        elif choice == "12":
+        elif choice == "15":
             print("Keluar dari Mode Guest.")
             break
         else:
