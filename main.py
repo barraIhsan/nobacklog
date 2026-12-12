@@ -8,7 +8,8 @@ from backlog import (
     show_dashboard,
     show_history,
     sort_media,
-    show_media_favorite
+    show_media_favorite,
+    show_media_detail
 )
 from database.schema import create_tables
 from genres import add_genre, show_genres,delete_genre
@@ -33,7 +34,8 @@ def main_menu(user):
         print("13. Lihat Media Favorite")
         print("14. Hapus Media dari favorite")
         print("15. Profil")
-        print("16. Logout")
+        print("16. Lihat Detail Media")
+        print("17. Logout")
 
         choice = input("Pilih menu: ").strip()
 
@@ -68,6 +70,8 @@ def main_menu(user):
         elif choice == "15":
             user = profile_menu(user)
         elif choice == "16":
+            show_media_detail(user["user_id"])
+        elif choice == "17":
             print("Logout berhasil.")
             break
         else:
