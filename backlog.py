@@ -183,3 +183,88 @@ def show_media_favorite(user_id):
             for row in hasil_favorite:
                 print(f" - {row['title']} ({row['media_type']})")
         
+def show_media_detail(user_id):
+    with connect_db() as db:
+        rows = db.execute(
+            """
+            SELECT media_list.list_id, media.title, media.media_type
+            FROM media_list
+            JOIN media ON media_list.media_id = media.media_id
+            WHERE media_list.user_id = ?
+            ORDER BY media_list.updated_at DESC
+            """,
+            (user_id,),
+        ).fetchall()
+
+    if len(rows) == 0:
+        print("\nBelum ada media di daftar backlog.")
+        return
+
+    print("\n=== Pilih Media untuk Lihat Detail ===")
+    for row in rows:
+        print(f"[{row['list_id']}] {row['title']} ({row['media_type']})")
+
+    list_id = input("Masukkan nomor media: ").strip()
+    if not list_id.isdigit():
+        print("Nomor media harus berupa angka.")
+        return
+
+    list_id = int(list_id)
+
+    with connect_db() as db:
+        detail = db.execute(
+            """
+            SELECT media_list.list_id, media_list.status, media_list.priority,
+                   media_list.current_progress, media_list.score, media_list.notes,
+                   media_list.started_at, media_list.completed_at, media_list.updated_at,
+                   media.media_id, media.title, media.media_type, media.description,
+                   media.release_status, media.release_date, media.total_progress,
+                   media.progress_unit, media.is_favorite
+            FROM media_list
+            JOIN media ON media_list.media_id = media.media_id
+            WHERE media_list.list_id = ? AND media_list.user_id = ?
+            """,
+            (list_id, user_id),
+        ).fetchone()
+
+        if detail is None:
+            print("Media tidak ditemukan.")
+            return
+
+        history_rows = db.execute(
+            """
+            SELECT progress_value, updated_at
+            FROM progress_history
+            WHERE list_id = ?
+            ORDER BY updated_at DESC, progress_id DESC
+            """,
+            (list_id,),
+        ).fetchall()
+
+    total_text = "-" if detail["total_progress"] is None else str(detail["total_progress"])
+    unit = "" if detail["progress_unit"] is None else detail["progress_unit"]
+    fav_text = "Ya" if detail["is_favorite"] == 1 else "Tidak"
+    genre_names = get_genre_names(detail["media_id"])
+
+    print(f"\n=== Detail Media: {detail['title']} ===")
+    print(f"Jenis Media    : {detail['media_type']}")
+    print(f"Status         : {detail['status']}")
+    print(f"Prioritas      : {detail['priority'] or '-'}")
+    print(f"Favorite       : {fav_text}")
+    print(f"Genre          : {', '.join(genre_names) if genre_names else '-'}")
+    print(f"Progres        : {detail['current_progress']}/{total_text} {unit}")
+    print(f"Skor Pribadi   : {detail['score'] if detail['score'] is not None else '-'}")
+    print(f"Status Rilis   : {detail['release_status'] or '-'}")
+    print(f"Tanggal Rilis  : {detail['release_date'] or '-'}")
+    print(f"Mulai          : {detail['started_at'] or '-'}")
+    print(f"Selesai        : {detail['completed_at'] or '-'}")
+    print(f"Terakhir Ubah  : {detail['updated_at'] or '-'}")
+    print(f"Deskripsi      : {detail['description'] or '-'}")
+    print(f"Catatan        : {detail['notes'] or '-'}")
+
+    print("\n--- Riwayat Progres ---")
+    if len(history_rows) == 0:
+        print("Belum ada riwayat perubahan progres.")
+    else:
+        for h in history_rows:
+            print(f"- {h['updated_at']} : {h['progress_value']}/{total_text} {unit}")
