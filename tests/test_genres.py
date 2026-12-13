@@ -1,3 +1,8 @@
+"""Test untuk fitur genre.
+
+Mencakup lihat, tambah, pilih, ganti relasi, dan hapus genre.
+"""
+
 from genres import (
     add_genre,
     choose_genres,
@@ -11,6 +16,7 @@ from .support import DatabaseTestCase, run_cli
 
 
 class ShowGenresTests(DatabaseTestCase):
+    """Menguji tampilan daftar genre."""
     def test_show_genres_when_empty(self):
         _, output = run_cli(show_genres)
 
@@ -28,6 +34,7 @@ class ShowGenresTests(DatabaseTestCase):
 
 
 class AddGenreTests(DatabaseTestCase):
+    """Menguji penambahan genre."""
     def test_add_genre_saves_new_genre(self):
         _, output = run_cli(add_genre, inputs=["Action"])
 
@@ -50,6 +57,7 @@ class AddGenreTests(DatabaseTestCase):
 
 
 class GetGenreNamesTests(DatabaseTestCase):
+    """Menguji pengambilan nama genre milik media."""
     def test_get_genre_names_returns_sorted_names(self):
         user_id = self.create_user()
         _, media_id = self.create_media(user_id)
@@ -67,6 +75,7 @@ class GetGenreNamesTests(DatabaseTestCase):
 
 
 class ChooseGenresTests(DatabaseTestCase):
+    """Menguji pemilihan genre saat menambah atau mengubah media."""
     def test_choose_genres_without_available_genres(self):
         result, output = run_cli(choose_genres)
 
@@ -107,6 +116,7 @@ class ChooseGenresTests(DatabaseTestCase):
 
 
 class ReplaceMediaGenresTests(DatabaseTestCase):
+    """Menguji penggantian relasi genre media."""
     def test_replace_media_genres_replaces_old_links(self):
         user_id = self.create_user()
         _, media_id = self.create_media(user_id)
@@ -130,6 +140,7 @@ class ReplaceMediaGenresTests(DatabaseTestCase):
 
 
 class DeleteGenreTests(DatabaseTestCase):
+    """Menguji penghapusan genre."""
     def test_delete_genre_when_empty(self):
         _, output = run_cli(delete_genre)
 

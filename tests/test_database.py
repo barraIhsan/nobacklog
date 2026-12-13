@@ -1,3 +1,8 @@
+"""Test untuk database.
+
+Mencakup pembuatan tabel, aturan cascade, dan konfigurasi koneksi SQLite.
+"""
+
 import sqlite3
 
 from database.connection import connect_db
@@ -7,8 +12,9 @@ from .support import DatabaseTestCase
 
 
 class SchemaTests(DatabaseTestCase):
+    """Menguji pembuatan tabel dan aturan cascade."""
     def test_create_tables_creates_all_tables(self):
-        create_tables()  # Safe to call again.
+        create_tables()  # Aman dipanggil ulang karena memakai IF NOT EXISTS.
 
         rows = self.fetch_all(
             "SELECT name FROM sqlite_master WHERE type = 'table'"
@@ -75,6 +81,7 @@ class SchemaTests(DatabaseTestCase):
 
 
 class ConnectionTests(DatabaseTestCase):
+    """Menguji konfigurasi koneksi SQLite."""
     def test_connect_db_uses_row_factory(self):
         connection = connect_db()
         try:

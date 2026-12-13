@@ -1,3 +1,9 @@
+"""Test untuk autentikasi dan profil user.
+
+Setiap method `test_...` mewakili satu skenario pengujian.
+Nama method memakai bahasa Inggris agar sama dengan nama fungsi di auth.py.
+"""
+
 import hashlib
 import unittest
 
@@ -15,6 +21,7 @@ from .support import DatabaseTestCase, run_cli
 
 
 class HashPasswordTests(unittest.TestCase):
+    """Menguji fungsi hash password."""
     def test_hash_password_uses_sha256(self):
         expected = hashlib.sha256("rahasia".encode()).hexdigest()
         self.assertEqual(hash_password("rahasia"), expected)
@@ -25,6 +32,7 @@ class HashPasswordTests(unittest.TestCase):
 
 
 class RegisterTests(DatabaseTestCase):
+    """Menguji registrasi akun baru."""
     def test_register_saves_new_user(self):
         _, output = run_cli(
             register,
@@ -47,6 +55,8 @@ class RegisterTests(DatabaseTestCase):
             (["budi", "Budi", "budi@example.com", "rahasia", "beda"], "Konfirmasi Password tidak cocok"),
         ]
 
+        # subTest menjalankan blok yang sama untuk beberapa variasi data.
+        # Kalau satu variasi gagal, variasi lain tetap dijalankan.
         for inputs, message in cases:
             with self.subTest(message=message):
                 _, output = run_cli(register, inputs=inputs)
@@ -77,6 +87,7 @@ class RegisterTests(DatabaseTestCase):
 
 
 class LoginTests(DatabaseTestCase):
+    """Menguji login dengan username, email, dan password."""
     def test_login_with_username(self):
         user_id = self.create_user()
         result, output = run_cli(login, inputs=["budi", "rahasia"])
@@ -107,6 +118,7 @@ class LoginTests(DatabaseTestCase):
 
 
 class GuestLoginTests(unittest.TestCase):
+    """Menguji mode guest."""
     def test_guest_login_returns_guest_user(self):
         result, output = run_cli(guest_login)
 
@@ -117,6 +129,7 @@ class GuestLoginTests(unittest.TestCase):
 
 
 class ShowProfileTests(DatabaseTestCase):
+    """Menguji tampilan profil."""
     def test_show_profile_prints_user_data(self):
         user_id = self.create_user()
         _, output = run_cli(show_profile, {"user_id": user_id})
@@ -134,6 +147,7 @@ class ShowProfileTests(DatabaseTestCase):
 
 
 class EditProfileTests(DatabaseTestCase):
+    """Menguji perubahan nama dan email profil."""
     def test_edit_profile_updates_data(self):
         user_id = self.create_user()
         user = {"user_id": user_id}
@@ -185,6 +199,7 @@ class EditProfileTests(DatabaseTestCase):
 
 
 class ChangePasswordTests(DatabaseTestCase):
+    """Menguji perubahan password."""
     def test_change_password_updates_hash(self):
         user_id = self.create_user()
         _, output = run_cli(

@@ -1,3 +1,8 @@
+"""Test untuk fungsi bantu di helpers.py.
+
+Fungsi-fungsi ini dipakai untuk membaca input user di berbagai menu.
+"""
+
 import unittest
 
 from helpers import (
@@ -12,6 +17,7 @@ from .support import run_cli
 
 
 class ChooseFromListTests(unittest.TestCase):
+    """Menguji pemilihan opsi dari daftar bernomor."""
     def test_returns_selected_option(self):
         result, _ = run_cli(choose_from_list, "Pilih:", ["A", "B"], inputs=["2"])
 
@@ -30,6 +36,7 @@ class ChooseFromListTests(unittest.TestCase):
 
 
 class ChooseOptionWithKeepTests(unittest.TestCase):
+    """Menguji pemilihan opsi yang bisa mempertahankan nilai lama."""
     def test_empty_input_keeps_current_value(self):
         result, _ = run_cli(choose_option_with_keep, "Status", ["A", "B"], "A", inputs=[""])
 
@@ -54,6 +61,7 @@ class ChooseOptionWithKeepTests(unittest.TestCase):
 
 
 class AskNumberTests(unittest.TestCase):
+    """Menguji input angka."""
     def test_returns_none_for_empty_input(self):
         result, _ = run_cli(ask_number, "Angka: ", inputs=[""])
 
@@ -72,6 +80,7 @@ class AskNumberTests(unittest.TestCase):
 
 
 class AskScoreWithKeepTests(unittest.TestCase):
+    """Menguji input skor yang bisa mempertahankan nilai lama."""
     def test_empty_input_keeps_current_value(self):
         result, _ = run_cli(ask_score_with_keep, "Skor", 8, inputs=[""])
 
@@ -95,6 +104,7 @@ class AskScoreWithKeepTests(unittest.TestCase):
 
 
 class InputWithKeepTests(unittest.TestCase):
+    """Menguji input teks yang bisa mempertahankan nilai lama."""
     def test_empty_input_keeps_current_value(self):
         result, _ = run_cli(input_with_keep, "Nama", "Lama", inputs=[""])
 

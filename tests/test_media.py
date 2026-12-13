@@ -1,3 +1,8 @@
+"""Test untuk fitur media.
+
+Mencakup tambah, ubah, hapus, catat progres, dan favorite.
+"""
+
 from genres import get_genre_names
 from media import (
     add_media,
@@ -12,6 +17,7 @@ from .support import DatabaseTestCase, run_cli
 
 
 class AddMediaTests(DatabaseTestCase):
+    """Menguji penambahan media baru."""
     def test_add_media_saves_media_list_and_genres(self):
         user_id = self.create_user()
         action = self.create_genre("Action")
@@ -98,6 +104,7 @@ class AddMediaTests(DatabaseTestCase):
 
 
 class EditMediaTests(DatabaseTestCase):
+    """Menguji perubahan data media."""
     def test_edit_media_updates_fields(self):
         user_id = self.create_user()
         list_id, media_id = self.create_media(
@@ -209,6 +216,7 @@ class EditMediaTests(DatabaseTestCase):
 
 
 class DeleteMediaTests(DatabaseTestCase):
+    """Menguji penghapusan media."""
     def test_delete_media_removes_list_and_orphan_media(self):
         user_id = self.create_user()
         list_id, media_id = self.create_media(user_id)
@@ -278,6 +286,7 @@ class DeleteMediaTests(DatabaseTestCase):
 
 
 class LogProgressTests(DatabaseTestCase):
+    """Menguji pencatatan progres dan riwayatnya."""
     def test_log_progress_saves_history_and_current_progress(self):
         user_id = self.create_user()
         list_id, _ = self.create_media(
@@ -366,6 +375,7 @@ class LogProgressTests(DatabaseTestCase):
 
 
 class AppendFavoriteTests(DatabaseTestCase):
+    """Menguji penambahan media ke favorite."""
     def test_append_favorite_marks_media_as_favorite(self):
         user_id = self.create_user()
         list_id, media_id = self.create_media(user_id)
@@ -384,6 +394,7 @@ class AppendFavoriteTests(DatabaseTestCase):
 
 
 class RemoveFavoriteTests(DatabaseTestCase):
+    """Menguji penghapusan media dari favorite."""
     def test_remove_favorite_unmarks_media(self):
         user_id = self.create_user()
         list_id, media_id = self.create_media(user_id, is_favorite=1)

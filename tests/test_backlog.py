@@ -1,3 +1,9 @@
+"""Test untuk fitur backlog.
+
+Mencakup daftar media, dashboard, riwayat, pencarian, filter,
+urutan prioritas, favorite, dan detail media.
+"""
+
 from backlog import (
     filter_media,
     search_media,
@@ -13,6 +19,7 @@ from .support import DatabaseTestCase, run_cli
 
 
 class ShowBacklogTests(DatabaseTestCase):
+    """Menguji daftar media, pencarian, filter, dan urutan prioritas."""
     def test_show_backlog_when_empty(self):
         user_id = self.create_user()
         _, output = run_cli(show_backlog, user_id)
@@ -130,6 +137,7 @@ class ShowBacklogTests(DatabaseTestCase):
 
 
 class ShowDashboardTests(DatabaseTestCase):
+    """Menguji ringkasan jumlah media per status."""
     def test_show_dashboard_counts_statuses_for_current_user(self):
         user_id = self.create_user()
         other = self.create_user(username="siti", name="Siti", email="siti@example.com")
@@ -156,6 +164,7 @@ class ShowDashboardTests(DatabaseTestCase):
 
 
 class ShowHistoryTests(DatabaseTestCase):
+    """Menguji riwayat media yang sudah selesai."""
     def test_show_history_lists_only_completed_media_for_current_user(self):
         user_id = self.create_user()
         other = self.create_user(username="siti", name="Siti", email="siti@example.com")
@@ -189,6 +198,7 @@ class ShowHistoryTests(DatabaseTestCase):
 
 
 class SearchMediaTests(DatabaseTestCase):
+    """Menguji menu pencarian media."""
     def test_search_media_filters_by_input_keyword(self):
         user_id = self.create_user()
         self.create_media(user_id, title="Buku Satu")
@@ -201,6 +211,7 @@ class SearchMediaTests(DatabaseTestCase):
 
 
 class FilterMediaTests(DatabaseTestCase):
+    """Menguji menu filter media."""
     def test_filter_media_shows_all_when_both_choose_semua(self):
         user_id = self.create_user()
         self.create_media(user_id, title="Buku Satu", status="Ingin Dinikmati")
@@ -233,6 +244,7 @@ class FilterMediaTests(DatabaseTestCase):
 
 
 class SortMediaTests(DatabaseTestCase):
+    """Menguji menu urutan prioritas."""
     def test_sort_media_can_sort_descending(self):
         user_id = self.create_user()
         self.create_media(user_id, title="Item A", priority="Tinggi")
@@ -259,6 +271,7 @@ class SortMediaTests(DatabaseTestCase):
 
 
 class ShowMediaFavoriteTests(DatabaseTestCase):
+    """Menguji daftar media favorite."""
     def test_show_media_favorite_lists_only_favorites(self):
         user_id = self.create_user()
         self.create_media(user_id, title="Favorit", is_favorite=1)
@@ -280,6 +293,7 @@ class ShowMediaFavoriteTests(DatabaseTestCase):
 
 
 class ShowMediaDetailTests(DatabaseTestCase):
+    """Menguji halaman detail media dan riwayat progres."""
     def test_show_media_detail_prints_full_details_and_history(self):
         user_id = self.create_user()
         list_id, media_id = self.create_media(
