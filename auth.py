@@ -1,6 +1,7 @@
 import hashlib
 
 from database.connection import connect_db
+from helpers import consoleTheme
 
 
 def hash_password(password):
@@ -18,19 +19,19 @@ def register():
 
 
     if username == "" or name == "" or email == "" or password == "":
-        print("Semua data wajib diisi.")
+        consoleTheme.print("[warn]Semua data wajib diisi.[/warn]")
         return
     if "@" in username:
-        print("Username tidak boleh mengandung karakter '@'")
+        consoleTheme.print("[warn]Username tidak boleh mengandung karakter '@'[/warn]")
         return
     if "@" not in email:
-        print("Format email tidak valid")
+        consoleTheme.print("[warn]Format email tidak valid[/warn]")
         return
     if len(password) < 6:
-        print("Password minimal 6 karakter")
+        consoleTheme.print("[warn]Password minimal 6 karakter[/warn]")
         return
     if confirm_password != password:
-        print("Konfirmasi Password tidak cocok")
+        consoleTheme.print("[warn]Konfirmasi Password tidak cocok[/warn]")
         return
 
     with connect_db() as db:
@@ -40,7 +41,7 @@ def register():
         ).fetchone()
 
         if existing is not None:
-            print("Username atau email sudah dipakai.")
+            consoleTheme.print("[warn]Username atau email sudah dipakai.[/warn]")
             return
 
         db.execute(
@@ -48,7 +49,7 @@ def register():
             (username, name, email, hash_password(password)),
         )
 
-    print("Registrasi berhasil. Silakan login.")
+    consoleTheme.print("[success]Registrasi berhasil. Silakan login.[/success]")
 
 
 def login():
@@ -63,18 +64,18 @@ def login():
         ).fetchone()
 
     if user is None:
-        print("Akun tidak ditemukan.")
+        consoleTheme.print("[warn]Akun tidak ditemukan.[/warn]")
         return None
 
     if user["password_hash"] != hash_password(password):
-        print("Password salah.")
+        consoleTheme.print("[err]Password salah.[/err]")
         return None
 
-    print(f"\nSelamat datang, {user['name']}!")
+    consoleTheme.print(f"\n[success]Selamat datang, {user['name']}![/success]")
     return user
 
 def guest_login():
-    print("\n* Anda sedang memakai Mode Guest (data tidak tersimpan permanen).")
+    consoleTheme.print("\n* [warn]Anda sedang memakai Mode Guest (data tidak tersimpan permanen).[/warn]")
     return {"user_id": None, "name": "Guest", "role": "guest"}
 
 def show_profile(user):
@@ -85,10 +86,10 @@ def show_profile(user):
         ).fetchone()
 
     if current is None:
-        print("Data profil tidak ditemukan.")
+        print("[warn]Data profil tidak ditemukan.[/warn]")
         return
 
-    print("\n=== Profil Pengguna ===")
+    consoleTheme.print("\n[warn]=== Profil Pengguna ===[/warn]")
     left_top = f"Name     : {current['name']}"
     left_bottom = f"Username : {current['username']}"
     print(f"{left_top:<38} Email    : {current['email']}")
@@ -102,11 +103,11 @@ def edit_profile(user):
         ).fetchone()
 
     if current is None:
-        print("Data profil tidak ditemukan.")
+        consoleTheme.print("[warn]Data profil tidak ditemukan.[/warn]")
         return user
 
-    print("\n=== Ubah Profil ===")
-    print("(Kosongkan dan tekan Enter jika tidak ingin mengubah)")
+    consoleTheme.print("\n[warn]=== Ubah Profil ===[/warn]")
+    consoleTheme.print("[warn](Kosongkan dan tekan Enter jika tidak ingin mengubah)[/warn]")
     new_name = input(f"Nama lengkap [{current['name']}]: ").strip()
     new_email = input(f"Email [{current['email']}]: ").strip()
 
@@ -116,7 +117,7 @@ def edit_profile(user):
         new_email = current["email"]
 
     if "@" not in new_email:
-        print("Format email tidak valid.")
+        consoleTheme.print("[err]Format email tidak valid.[/err]")
         return user
 
     with connect_db() as db:
@@ -126,7 +127,7 @@ def edit_profile(user):
         ).fetchone()
 
         if existing is not None:
-            print("Email sudah digunakan oleh akun lain.")
+            consoleTheme.print("[warn]Email sudah digunakan oleh akun lain.[/warn]")
             return user
 
         db.execute(
@@ -138,17 +139,17 @@ def edit_profile(user):
             (user["user_id"],),
         ).fetchone()
 
-    print("Profil berhasil diperbarui.")
+    consoleTheme.print("[success]Profil berhasil diperbarui.[/success]")
     return updated
 
 def change_password(user):
-    print("\n=== Ubah Password ===")
+    consoleTheme.print("\n[warn]=== Ubah Password ===[/warn]")
     old_password = input("Password lama: ").strip()
     new_password = input("Password baru: ").strip()
     confirm_password = input("Konfirmasi password baru: ").strip()
 
     if old_password == "" or new_password == "" or confirm_password == "":
-        print("Semua data wajib diisi.")
+        consoleTheme.print("[warn]Semua data wajib diisi.[/warn]")
         return
 
     with connect_db() as db:
@@ -158,19 +159,19 @@ def change_password(user):
         ).fetchone()
 
         if current is None:
-            print("Akun tidak ditemukan.")
+            consoleTheme.print("[warn]Akun tidak ditemukan.[/warn]")
             return
 
         if current["password_hash"] != hash_password(old_password):
-            print("Password lama salah.")
+            consoleTheme.print("[err]Password lama salah.[/err]")
             return
 
         if len(new_password) < 6:
-            print("Password baru minimal 6 karakter.")
+            consoleTheme.print("[warn]Password baru minimal 6 karakter.[/warn]")
             return
 
         if new_password != confirm_password:
-            print("Konfirmasi password baru tidak cocok.")
+            consoleTheme.print("[warn]Konfirmasi password baru tidak cocok.[/warn]")
             return
 
         db.execute(
@@ -178,4 +179,4 @@ def change_password(user):
             (hash_password(new_password), user["user_id"]),
         )
 
-    print("Password berhasil diubah.")
+    consoleTheme.print("[success]Password berhasil diubah.[/success]")
