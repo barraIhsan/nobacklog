@@ -73,7 +73,7 @@ def choose_genres():
         print(f"{number}. {row['genre_name']}")
         number = number + 1
 
-    chosen = input("[warn]Pilih genre (pisahkan dengan koma, kosongkan jika tidak ada)[/warn]: ").strip()
+    chosen = input("Pilih genre (pisahkan dengan koma, kosongkan jika tidak ada): ").strip()
     if chosen == "":
         return []
 
@@ -135,7 +135,7 @@ def delete_genre():
             print("[warn]Genre tidak ditemukan.[/warn]")
             return
 
-        confirm = input(f"[warn]Yakin hapus genre '{row['genre_name']}'? (y/n)[/warn]: ").strip().lower()
+        confirm = input(f"Yakin hapus genre '{row['genre_name']}'? (y/n): ").strip().lower()
         if confirm != "y":
             print("[warn]Penghapusan dibatalkan.[/warn]")
             return
