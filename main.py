@@ -5,7 +5,7 @@ import rich
 from rich.console import Console
 from rich.theme import Theme
 
-console = Console(style="bold purple")
+console = Console(style="bold blue")
 original_print = builtins.print
 
 def custom_print(*args, **kwargs):
