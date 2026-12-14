@@ -1,5 +1,17 @@
 import sqlite3
 
+import builtins
+import rich
+from rich.console import Console
+
+console = Console(style="bold purple")
+original_print = builtins.print
+
+def custom_print(*args, **kwargs):
+    console.print(*args, **kwargs)
+
+builtins.print = custom_print
+
 from auth import login, register, guest_login,show_profile,edit_profile,change_password
 from backlog import (
     filter_media,
