@@ -3,6 +3,7 @@ import sqlite3
 import builtins
 import rich
 from rich.console import Console
+from rich.theme import Theme
 
 console = Console(style="bold purple")
 original_print = builtins.print
@@ -12,7 +13,9 @@ def custom_print(*args, **kwargs):
 
 builtins.print = custom_print
 
+
 from auth import login, register, guest_login,show_profile,edit_profile,change_password
+from helpers import consoleTheme
 from backlog import (
     filter_media,
     search_media,
@@ -30,7 +33,7 @@ from media import add_media, delete_media, edit_media, log_progress, append_favo
 
 def main_menu(user):
     while True:
-        print(f"\n=== Menu Utama ({user['name']}) ===")
+        consoleTheme.print(f"\n=== Menu Utama ([success]{user['name']}[/success]) ===")
         print("1. Dashboard")
         print("2. Lihat Semua Media")
         print("3. Tambah Media")

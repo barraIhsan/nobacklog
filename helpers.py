@@ -1,3 +1,14 @@
+import rich
+from rich.theme import Theme
+from rich.console import Console
+custom_theme = Theme({
+    "err": "bold red",
+    "warn": "bold yellow",
+    "success": "bold green"
+})
+
+consoleTheme = Console(theme=custom_theme)
+
 def choose_from_list(title, options):
     # Show a numbered list and return the chosen text.
     print(title)

@@ -1,5 +1,5 @@
 from database.connection import connect_db
-
+from helpers import consoleTheme
 
 def show_genres():
     with connect_db() as db:
@@ -8,7 +8,7 @@ def show_genres():
         ).fetchall()
 
     if len(rows) == 0:
-        print("\nBelum ada genre. Tambahkan genre dulu.")
+        print("\n[warn]Belum ada genre. Tambahkan genre dulu.[/warn]")
         return
 
     print("\n=== Daftar Genre ===")
@@ -20,7 +20,7 @@ def add_genre():
     print("\n=== Tambah Genre ===")
     name = input("Nama genre: ").strip()
     if name == "":
-        print("Nama genre wajib diisi.")
+        print("[warn]Nama genre wajib diisi.[/warn]")
         return
 
     with connect_db() as db:
@@ -30,12 +30,12 @@ def add_genre():
         ).fetchone()
 
         if existing is not None:
-            print("Genre sudah ada.")
+            print("[warn]Genre sudah ada.[/warn]")
             return
 
         db.execute("INSERT INTO genre (genre_name) VALUES (?)", (name,))
 
-    print(f"Genre '{name}' berhasil ditambahkan.")
+    print(f"[success]Genre '{name}' berhasil ditambahkan.[/success]")
 
 
 def get_genre_names(media_id):
@@ -64,16 +64,16 @@ def choose_genres():
         ).fetchall()
 
     if len(rows) == 0:
-        print("Belum ada genre. Tambahkan genre lewat menu Kelola Genre.")
+        print("[warn]Belum ada genre. Tambahkan genre lewat menu Kelola Genre.[/warn]")
         return []
 
-    print("Genre yang tersedia:")
+    print("[success]Genre yang tersedia:[/success]")
     number = 1
     for row in rows:
         print(f"{number}. {row['genre_name']}")
         number = number + 1
 
-    chosen = input("Pilih genre (pisahkan dengan koma, kosongkan jika tidak ada): ").strip()
+    chosen = input("[warn]Pilih genre (pisahkan dengan koma, kosongkan jika tidak ada)[/warn]: ").strip()
     if chosen == "":
         return []
 
@@ -89,7 +89,7 @@ def choose_genres():
                     genre_ids.append(genre_id)
 
     if len(genre_ids) == 0:
-        print("Tidak ada genre yang dipilih.")
+        print("[warn]Tidak ada genre yang dipilih.[/warn]")
 
     return genre_ids
 
@@ -111,7 +111,7 @@ def delete_genre():
         ).fetchall()
 
     if len(rows) == 0:
-        print("Belum ada genre untuk dihapus.")
+        print("[warn]Belum ada genre untuk dihapus.[/warn]")
         return
 
     for row in rows:
@@ -119,7 +119,7 @@ def delete_genre():
 
     genre_id = input("Masukkan nomor genre yang ingin dihapus: ").strip()
     if not genre_id.isdigit():
-        print("Nomor genre harus berupa angka.")
+        print("[err]Nomor genre harus berupa angka.[/err]")
         return
 
     genre_id = int(genre_id)
@@ -132,15 +132,15 @@ def delete_genre():
         ).fetchone()
 
         if row is None:
-            print("Genre tidak ditemukan.")
+            print("[warn]Genre tidak ditemukan.[/warn]")
             return
 
-        confirm = input(f"Yakin hapus genre '{row['genre_name']}'? (y/n): ").strip().lower()
+        confirm = input(f"[warn]Yakin hapus genre '{row['genre_name']}'? (y/n)[/warn]: ").strip().lower()
         if confirm != "y":
-            print("Penghapusan dibatalkan.")
+            print("[warn]Penghapusan dibatalkan.[/warn]")
             return
 
         db.execute("DELETE FROM genre WHERE genre_id = ?", (genre_id,))
 
-    print(f"Genre '{row['genre_name']}' berhasil dihapus.")
+    print(f"[err]Genre '{row['genre_name']}' berhasil dihapus.[/err]")
 

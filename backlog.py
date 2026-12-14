@@ -1,7 +1,8 @@
 from constants import MEDIA_TYPES, STATUSES, PRIORITIES
 from database.connection import connect_db
 from genres import get_genre_names
-from helpers import choose_from_list
+from helpers import choose_from_list, consoleTheme
+
 
 
 def show_backlog(
@@ -56,7 +57,7 @@ def show_backlog(
         )
 
     if len(results) == 0:
-        print("\nBelum ada media yang cocok.")
+        consoleTheme.print(f"\n[warn]Belum ada media yang cocok.[/warn]")
         return
 
     print("\n=== Daftar Media ===")
@@ -176,7 +177,7 @@ def show_media_favorite(user_id):
             """, [user_id]
             ).fetchall()
         if len(hasil_favorite) == 0:
-            print("\nBelum ada media favorite.")
+            consoleTheme.print(f"[warn]\nBelum ada media favorite.[/warn]")
             return
         if hasil_favorite is not None:
             print("\n berikut list media favorite: ")
@@ -197,7 +198,7 @@ def show_media_detail(user_id):
         ).fetchall()
 
     if len(rows) == 0:
-        print("\nBelum ada media di daftar backlog.")
+        consoleTheme.print("\n[warn]Belum ada media di daftar backlog.[/warn]")
         return
 
     print("\n=== Pilih Media untuk Lihat Detail ===")
@@ -206,7 +207,7 @@ def show_media_detail(user_id):
 
     list_id = input("Masukkan nomor media: ").strip()
     if not list_id.isdigit():
-        print("Nomor media harus berupa angka.")
+        print("[err]Nomor media harus berupa angka.[/err]")
         return
 
     list_id = int(list_id)
@@ -228,7 +229,7 @@ def show_media_detail(user_id):
         ).fetchone()
 
         if detail is None:
-            print("Media tidak ditemukan.")
+            print("\n[warn]Media tidak ditemukan.[/warn]")
             return
 
         history_rows = db.execute(
@@ -264,7 +265,7 @@ def show_media_detail(user_id):
 
     print("\n--- Riwayat Progres ---")
     if len(history_rows) == 0:
-        print("Belum ada riwayat perubahan progres.")
+        print("[warn]Belum ada riwayat perubahan progres.[/warn]")
     else:
         for h in history_rows:
             print(f"- {h['updated_at']} : {h['progress_value']}/{total_text} {unit}")
