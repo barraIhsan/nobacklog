@@ -285,13 +285,13 @@ class ShowMediaFavoriteTests(DatabaseTestCase):
     """Menguji daftar media favorite."""
     def test_show_media_favorite_lists_only_favorites(self):
         user_id = self.create_user()
-        self.create_media(user_id, title="Favorit", is_favorite=1)
+        list_id, _ = self.create_media(user_id, title="Favorit", is_favorite=1)
         self.create_media(user_id, title="Biasa", is_favorite=0)
 
         _, output = run_cli(show_media_favorite, user_id)
         clean_output = strip_ansi(output)
-        self.assertIn("berikut list media favorite", clean_output)
-        self.assertIn("Favorit (Buku)", clean_output)
+        self.assertIn("=== Daftar Media Favorite ===", clean_output)
+        self.assertIn(f"[{list_id}] Favorit (Buku)", clean_output)
         self.assertNotIn("Biasa", clean_output)
 
     def test_show_media_favorite_when_empty(self):

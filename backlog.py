@@ -170,19 +170,19 @@ def show_media_favorite(user_id):
     with connect_db() as db:
         hasil_favorite = db.execute(
             """
-            SELECT m.title, m.media_id, m.media_type
+            SELECT ml.list_id, m.title, m.media_type
             FROM media m
             JOIN media_list ml ON m.media_id = ml.media_id
             WHERE m.is_favorite = 1 AND ml.user_id = ?
-            """, [user_id]
+            ORDER BY ml.updated_at DESC
+            """, (user_id,)
             ).fetchall()
         if len(hasil_favorite) == 0:
-            consoleTheme.print(f"[warn]\nBelum ada media favorite.[/warn]")
+            consoleTheme.print(f"\n[warn]Belum ada media favorite.[/warn]")
             return
-        if hasil_favorite is not None:
-            print("\n berikut list media favorite: ")
-            for row in hasil_favorite:
-                print(f" - {row['title']} ({row['media_type']})")
+        print("\n=== Daftar Media Favorite ===")
+        for row in hasil_favorite:
+            print(f"[{row['list_id']}] {row['title']} ({row['media_type']})")
         
 def show_media_detail(user_id):
     with connect_db() as db:
@@ -205,9 +205,9 @@ def show_media_detail(user_id):
     for row in rows:
         print(f"[{row['list_id']}] {row['title']} ({row['media_type']})")
 
-    list_id = input("Masukkan nomor media: ").strip()
+    list_id = input("Masukkan ID media: ").strip()
     if not list_id.isdigit():
-        print("[err]Nomor media harus berupa angka.[/err]")
+        consoleTheme.print("[err]Nomor media harus berupa angka.[/err]")
         return
 
     list_id = int(list_id)

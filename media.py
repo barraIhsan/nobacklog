@@ -11,6 +11,37 @@ from helpers import (
 )
 
 
+def show_media_id_list(user_id):
+    """Tampilkan daftar media memakai ID yang dipakai semua menu."""
+    with connect_db() as db:
+        rows = db.execute(
+            """
+            SELECT media_list.list_id, media.title, media.media_type
+            FROM media_list
+            JOIN media ON media_list.media_id = media.media_id
+            WHERE media_list.user_id = ?
+            ORDER BY media_list.updated_at DESC
+            """,
+            (user_id,),
+        ).fetchall()
+
+    if len(rows) == 0:
+        consoleTheme.print("\n[warn]Belum ada media di daftar backlog.[/warn]")
+        return False
+
+    print("\n=== Daftar Media ===")
+    for row in rows:
+        print(f"[{row['list_id']}] {row['title']} ({row['media_type']})")
+    return True
+
+
+def ask_media_id(user_id, prompt):
+    """Tampilkan daftar dulu, lalu minta ID yang sama seperti menu lainnya."""
+    if not show_media_id_list(user_id):
+        return None
+    return ask_number(prompt)
+
+
 def add_media(user_id):
     print("\n=== Tambah Media ===")
     title = input("Judul: ").strip()
@@ -67,7 +98,7 @@ def add_media(user_id):
 
 def edit_media(user_id):
     print("\n=== Ubah Media ===")
-    list_id = ask_number("Masukkan ID media yang ingin diubah: ")
+    list_id = ask_media_id(user_id, "Masukkan ID media yang ingin diubah: ")
     if list_id is None:
         return
 
@@ -132,7 +163,7 @@ def edit_media(user_id):
 
 def delete_media(user_id):
     consoleTheme.print("\n[warn]=== Hapus Media ===[/warn]")
-    list_id = ask_number("Masukkan ID media yang ingin dihapus: ")
+    list_id = ask_media_id(user_id, "Masukkan ID media yang ingin dihapus: ")
     if list_id is None:
         return
 
@@ -177,7 +208,7 @@ def delete_media(user_id):
 
 def log_progress(user_id):
     print("\n=== Catat Progres ===")
-    list_id = ask_number("Masukkan ID media: ")
+    list_id = ask_media_id(user_id, "Masukkan ID media: ")
     if list_id is None:
         return
 
@@ -238,7 +269,7 @@ def log_progress(user_id):
 
 def append_favorite(user_id):
     consoleTheme.print("\n[success]=== Tambah Media ke Favorite ===[/success]")
-    list_id = ask_number("Masukkan ID media yang ingin ditambah ke favorite: ")
+    list_id = ask_media_id(user_id, "Masukkan ID media yang ingin ditambah ke favorite: ")
     if list_id is None:
         return
 
@@ -262,11 +293,11 @@ def append_favorite(user_id):
             (item["media_id"],),
         )
 
-    consoleTheme.print(f"[success]Media '{item['title']}' dengan id: {item['media_id']} berhasil ditambahkan ke favorite.[/success]")
+    consoleTheme.print(f"[success]Media '{item['title']}' dengan ID {list_id} berhasil ditambahkan ke favorite.[/success]")
 
 def hapus_media_dari_favorite(user_id):
     consoleTheme.print("\n=== Hapus Media dari Favorite ===")
-    list_id = ask_number("Masukkan ID media yang ingin dihapus dari favorite: ")
+    list_id = ask_media_id(user_id, "Masukkan ID media yang ingin dihapus dari favorite: ")
     if list_id is None:
         return
 
@@ -290,4 +321,4 @@ def hapus_media_dari_favorite(user_id):
             (item["media_id"],),
         )
 
-    consoleTheme.print(f"[err]Media '{item['title']}' dengan id: {item['media_id']} berhasil dihapus dari favorite.[/err]")
+    consoleTheme.print(f"[success]Media '{item['title']}' dengan ID {list_id} berhasil dihapus dari favorite.[/success]")

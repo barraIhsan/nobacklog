@@ -202,6 +202,7 @@ class EditMediaTests(DatabaseTestCase):
 
     def test_edit_media_when_not_found(self):
         user_id = self.create_user()
+        self.create_media(user_id, title="Media lain")
         _, output = run_cli(edit_media, user_id, inputs=["999"])
 
         self.assertIn("Media tidak ditemukan.", output)
@@ -216,6 +217,7 @@ class EditMediaTests(DatabaseTestCase):
         owner = self.create_user()
         other = self.create_user(username="siti", name="Siti", email="siti@example.com")
         list_id, _ = self.create_media(owner)
+        self.create_media(other, title="Media Siti")
 
         _, output = run_cli(edit_media, other, inputs=[str(list_id)])
 
@@ -269,6 +271,7 @@ class DeleteMediaTests(DatabaseTestCase):
 
     def test_delete_media_when_not_found(self):
         user_id = self.create_user()
+        self.create_media(user_id, title="Media lain")
         _, output = run_cli(delete_media, user_id, inputs=["999"])
 
         self.assertIn("Media tidak ditemukan.", output)
@@ -283,6 +286,7 @@ class DeleteMediaTests(DatabaseTestCase):
         owner = self.create_user()
         other = self.create_user(username="siti", name="Siti", email="siti@example.com")
         list_id, _ = self.create_media(owner)
+        self.create_media(other, title="Media Siti")
 
         _, output = run_cli(delete_media, other, inputs=[str(list_id), "y"])
 
@@ -365,6 +369,7 @@ class LogProgressTests(DatabaseTestCase):
 
     def test_log_progress_when_not_found(self):
         user_id = self.create_user()
+        self.create_media(user_id, title="Media lain")
         _, output = run_cli(log_progress, user_id, inputs=["999"])
 
         self.assertIn("Media tidak ditemukan.", output)
@@ -373,6 +378,7 @@ class LogProgressTests(DatabaseTestCase):
         owner = self.create_user()
         other = self.create_user(username="siti", name="Siti", email="siti@example.com")
         list_id, _ = self.create_media(owner)
+        self.create_media(other, title="Media Siti")
 
         _, output = run_cli(log_progress, other, inputs=[str(list_id), "50"])
 
@@ -395,6 +401,7 @@ class AppendFavoriteTests(DatabaseTestCase):
 
     def test_append_favorite_when_not_found(self):
         user_id = self.create_user()
+        self.create_media(user_id, title="Media lain")
         _, output = run_cli(append_favorite, user_id, inputs=["999"])
 
         self.assertIn("Media tidak ditemukan.", output)
@@ -414,6 +421,7 @@ class RemoveFavoriteTests(DatabaseTestCase):
 
     def test_remove_favorite_when_not_found(self):
         user_id = self.create_user()
+        self.create_media(user_id, title="Media lain")
         _, output = run_cli(hapus_media_dari_favorite, user_id, inputs=["999"])
 
         self.assertIn("Media tidak ditemukan.", output)
