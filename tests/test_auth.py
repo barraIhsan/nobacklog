@@ -6,6 +6,13 @@ Nama method memakai bahasa Inggris agar sama dengan nama fungsi di auth.py.
 
 import hashlib
 import unittest
+import re
+
+# Tambahkan fungsi bantuan ini di dalam file test_auth.py
+def strip_ansi(text):
+    ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+    return ansi_escape.sub('', text)
+
 
 from auth import (
     change_password,
@@ -38,8 +45,8 @@ class RegisterTests(DatabaseTestCase):
             register,
             inputs=["budi", "Budi Santoso", "budi@example.com", "rahasia", "rahasia"],
         )
-
-        self.assertIn("Registrasi berhasil", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Registrasi berhasil", clean_output)
         user = self.fetch_one("SELECT * FROM user WHERE username = ?", ("budi",))
         self.assertIsNotNone(user)
         self.assertEqual(user["name"], "Budi Santoso")
@@ -60,7 +67,8 @@ class RegisterTests(DatabaseTestCase):
         for inputs, message in cases:
             with self.subTest(message=message):
                 _, output = run_cli(register, inputs=inputs)
-                self.assertIn(message, output)
+                clean_output = strip_ansi(output)
+                self.assertIn(message, clean_output)
                 self.assertEqual(
                     self.fetch_one("SELECT COUNT(*) AS total FROM user")["total"], 0
                 )
@@ -71,8 +79,8 @@ class RegisterTests(DatabaseTestCase):
             register,
             inputs=["budi", "Budi Lain", "lain@example.com", "rahasia", "rahasia"],
         )
-
-        self.assertIn("Username atau email sudah dipakai.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Username atau email sudah dipakai.", clean_output)
         self.assertEqual(self.fetch_one("SELECT COUNT(*) AS total FROM user")["total"], 1)
 
     def test_register_rejects_duplicate_email(self):
@@ -81,8 +89,8 @@ class RegisterTests(DatabaseTestCase):
             register,
             inputs=["budi2", "Budi Lain", "budi@example.com", "rahasia", "rahasia"],
         )
-
-        self.assertIn("Username atau email sudah dipakai.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Username atau email sudah dipakai.", clean_output)
         self.assertEqual(self.fetch_one("SELECT COUNT(*) AS total FROM user")["total"], 1)
 
 
@@ -94,7 +102,8 @@ class LoginTests(DatabaseTestCase):
 
         self.assertIsNotNone(result)
         self.assertEqual(result["user_id"], user_id)
-        self.assertIn("Selamat datang, Budi!", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Selamat datang, Budi!", clean_output)
 
     def test_login_with_email(self):
         self.create_user()
@@ -107,25 +116,28 @@ class LoginTests(DatabaseTestCase):
         result, output = run_cli(login, inputs=["tidakada", "rahasia"])
 
         self.assertIsNone(result)
-        self.assertIn("Akun tidak ditemukan.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Akun tidak ditemukan.", clean_output)
 
     def test_login_with_wrong_password(self):
         self.create_user()
         result, output = run_cli(login, inputs=["budi", "salah"])
 
+        clean_output = strip_ansi(output)
         self.assertIsNone(result)
-        self.assertIn("Password salah.", output)
+        self.assertIn("Password salah.", clean_output)
 
 
 class GuestLoginTests(unittest.TestCase):
     """Menguji mode guest."""
     def test_guest_login_returns_guest_user(self):
         result, output = run_cli(guest_login)
-
+        
+        clean_output = strip_ansi(output)
         self.assertEqual(result["user_id"], None)
         self.assertEqual(result["name"], "Guest")
         self.assertEqual(result["role"], "guest")
-        self.assertIn("Mode Guest", output)
+        self.assertIn("Mode Guest", clean_output)
 
 
 class ShowProfileTests(DatabaseTestCase):
@@ -134,16 +146,18 @@ class ShowProfileTests(DatabaseTestCase):
         user_id = self.create_user()
         _, output = run_cli(show_profile, {"user_id": user_id})
 
-        self.assertIn("Profil Pengguna", output)
-        self.assertIn("Name     : Budi", output)
-        self.assertIn("Username : budi", output)
-        self.assertIn("Email    : budi@example.com", output)
-        self.assertIn("Password : ********", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Profil Pengguna", clean_output)
+        self.assertIn("Name     : Budi", clean_output)
+        self.assertIn("Username : budi", clean_output)
+        self.assertIn("Email    : budi@example.com", clean_output)
+        self.assertIn("Password : ********", clean_output)
 
     def test_show_profile_when_user_missing(self):
         _, output = run_cli(show_profile, {"user_id": 999})
 
-        self.assertIn("Data profil tidak ditemukan.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Data profil tidak ditemukan.", clean_output)
 
 
 class EditProfileTests(DatabaseTestCase):
@@ -194,7 +208,8 @@ class EditProfileTests(DatabaseTestCase):
         user = {"user_id": 999}
         result, output = run_cli(edit_profile, user, inputs=["Budi", "budi@example.com"])
 
-        self.assertIn("Data profil tidak ditemukan.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Data profil tidak ditemukan.", clean_output)
         self.assertIs(result, user)
 
 
@@ -215,30 +230,30 @@ class ChangePasswordTests(DatabaseTestCase):
     def test_change_password_rejects_empty_input(self):
         user_id = self.create_user()
         _, output = run_cli(change_password, {"user_id": user_id}, inputs=["", "", ""])
-
-        self.assertIn("Semua data wajib diisi.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Semua data wajib diisi.", clean_output)
 
     def test_change_password_when_user_missing(self):
         _, output = run_cli(change_password, {"user_id": 999}, inputs=["rahasia", "baru123", "baru123"])
-
-        self.assertIn("Akun tidak ditemukan.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Akun tidak ditemukan.", clean_output)
 
     def test_change_password_rejects_wrong_old_password(self):
         user_id = self.create_user()
         _, output = run_cli(change_password, {"user_id": user_id}, inputs=["salah", "baru123", "baru123"])
-
-        self.assertIn("Password lama salah.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Password lama salah.", clean_output)
         saved = self.fetch_one("SELECT password_hash FROM user WHERE user_id = ?", (user_id,))
         self.assertEqual(saved["password_hash"], hash_password("rahasia"))
 
     def test_change_password_rejects_short_new_password(self):
         user_id = self.create_user()
         _, output = run_cli(change_password, {"user_id": user_id}, inputs=["rahasia", "123", "123"])
-
-        self.assertIn("Password baru minimal 6 karakter.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Password baru minimal 6 karakter.", clean_output)
 
     def test_change_password_rejects_mismatched_confirmation(self):
         user_id = self.create_user()
         _, output = run_cli(change_password, {"user_id": user_id}, inputs=["rahasia", "baru123", "baru124"])
-
-        self.assertIn("Konfirmasi password baru tidak cocok.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Konfirmasi password baru tidak cocok.", clean_output)

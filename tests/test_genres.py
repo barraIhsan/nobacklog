@@ -13,14 +13,21 @@ from genres import (
 )
 
 from .support import DatabaseTestCase, run_cli
+import re
+
+# Tambahkan fungsi bantuan ini di dalam file test_auth.py
+def strip_ansi(text):
+    ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+    return ansi_escape.sub('', text)
+
 
 
 class ShowGenresTests(DatabaseTestCase):
     """Menguji tampilan daftar genre."""
     def test_show_genres_when_empty(self):
         _, output = run_cli(show_genres)
-
-        self.assertIn("Belum ada genre. Tambahkan genre dulu.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Belum ada genre. Tambahkan genre dulu.", clean_output)
 
     def test_show_genres_lists_genres_sorted_by_name(self):
         self.create_genre("Drama")
@@ -37,8 +44,8 @@ class AddGenreTests(DatabaseTestCase):
     """Menguji penambahan genre."""
     def test_add_genre_saves_new_genre(self):
         _, output = run_cli(add_genre, inputs=["Action"])
-
-        self.assertIn("Genre 'Action' berhasil ditambahkan.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Genre 'Action' berhasil ditambahkan.", clean_output)
         row = self.fetch_one("SELECT genre_name FROM genre WHERE genre_name = ?", ("Action",))
         self.assertIsNotNone(row)
 
@@ -80,7 +87,8 @@ class ChooseGenresTests(DatabaseTestCase):
         result, output = run_cli(choose_genres)
 
         self.assertEqual(result, [])
-        self.assertIn("Belum ada genre.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Belum ada genre.", clean_output)
 
     def test_choose_genres_returns_empty_when_input_is_empty(self):
         self.create_genre("Action")
@@ -112,7 +120,8 @@ class ChooseGenresTests(DatabaseTestCase):
         result, output = run_cli(choose_genres, inputs=["0, abc"])
 
         self.assertEqual(result, [])
-        self.assertIn("Tidak ada genre yang dipilih.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Tidak ada genre yang dipilih.", clean_output)
 
 
 class ReplaceMediaGenresTests(DatabaseTestCase):
@@ -143,26 +152,27 @@ class DeleteGenreTests(DatabaseTestCase):
     """Menguji penghapusan genre."""
     def test_delete_genre_when_empty(self):
         _, output = run_cli(delete_genre)
-
-        self.assertIn("Belum ada genre untuk dihapus.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Belum ada genre untuk dihapus.", clean_output)
 
     def test_delete_genre_rejects_non_number(self):
         self.create_genre("Action")
         _, output = run_cli(delete_genre, inputs=["abc"])
-
-        self.assertIn("Nomor genre harus berupa angka.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Nomor genre harus berupa angka.", clean_output)
 
     def test_delete_genre_when_not_found(self):
         self.create_genre("Action")
         _, output = run_cli(delete_genre, inputs=["99"])
-
-        self.assertIn("Genre tidak ditemukan.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Genre tidak ditemukan.", clean_output)
 
     def test_delete_genre_can_be_cancelled(self):
         action = self.create_genre("Action")
         _, output = run_cli(delete_genre, inputs=[str(action), "n"])
 
-        self.assertIn("Penghapusan dibatalkan.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Penghapusan dibatalkan.", clean_output)
         self.assertIsNotNone(
             self.fetch_one("SELECT genre_id FROM genre WHERE genre_id = ?", (action,))
         )
@@ -175,8 +185,8 @@ class DeleteGenreTests(DatabaseTestCase):
         self.link_genres(media_id, [action, drama])
 
         _, output = run_cli(delete_genre, inputs=[str(drama), "y"])
-
-        self.assertIn("Genre 'Drama' berhasil dihapus.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Genre 'Drama' berhasil dihapus.", clean_output)
         self.assertIsNone(
             self.fetch_one("SELECT genre_id FROM genre WHERE genre_id = ?", (drama,))
         )

@@ -14,6 +14,13 @@ from media import (
 )
 
 from .support import DatabaseTestCase, run_cli
+import re
+
+# Tambahkan fungsi bantuan ini di dalam file test_auth.py
+def strip_ansi(text):
+    ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+    return ansi_escape.sub('', text)
+
 
 
 class AddMediaTests(DatabaseTestCase):
@@ -40,8 +47,8 @@ class AddMediaTests(DatabaseTestCase):
                 "1,2",
             ],
         )
-
-        self.assertIn("Media 'Buku A' berhasil ditambahkan.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Media 'Buku A' berhasil ditambahkan.", clean_output)
         media = self.fetch_one("SELECT * FROM media WHERE title = ?", ("Buku A",))
         self.assertIsNotNone(media)
         self.assertEqual(media["media_type"], "Buku")
@@ -72,8 +79,8 @@ class AddMediaTests(DatabaseTestCase):
             user_id,
             inputs=["Film B", "4", "", "", "", "", "", "1", "1", ""],
         )
-
-        self.assertIn("Media 'Film B' berhasil ditambahkan.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Media 'Film B' berhasil ditambahkan.", clean_output)
         media = self.fetch_one("SELECT * FROM media WHERE title = ?", ("Film B",))
         self.assertEqual(media["media_type"], "Film")
         self.assertEqual(media["description"], "")

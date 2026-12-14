@@ -17,14 +17,22 @@ from backlog import (
 
 from .support import DatabaseTestCase, run_cli
 
+import re
+
+# Tambahkan fungsi bantuan ini di dalam file test_auth.py
+def strip_ansi(text):
+    ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+    return ansi_escape.sub('', text)
+
+
 
 class ShowBacklogTests(DatabaseTestCase):
     """Menguji daftar media, pencarian, filter, dan urutan prioritas."""
     def test_show_backlog_when_empty(self):
         user_id = self.create_user()
         _, output = run_cli(show_backlog, user_id)
-
-        self.assertIn("Belum ada media yang cocok.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Belum ada media yang cocok.", clean_output)
 
     def test_show_backlog_prints_media_details(self):
         user_id = self.create_user()
@@ -44,27 +52,27 @@ class ShowBacklogTests(DatabaseTestCase):
         self.link_genres(media_id, [action])
 
         _, output = run_cli(show_backlog, user_id)
-
-        self.assertIn("Daftar Media", output)
-        self.assertIn("Buku Satu (Buku)", output)
-        self.assertIn("Status    : Sedang Dinikmati", output)
-        self.assertIn("Prioritas : Tinggi", output)
-        self.assertIn("Genre     : Action", output)
-        self.assertIn("Progres   : 40/100 halaman", output)
-        self.assertIn("Skor      : 8.0", output)
-        self.assertIn("Catatan   : Bagus", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Daftar Media", clean_output)
+        self.assertIn("Buku Satu (Buku)", clean_output)
+        self.assertIn("Status    : Sedang Dinikmati", clean_output)
+        self.assertIn("Prioritas : Tinggi", clean_output)
+        self.assertIn("Genre     : Action", clean_output)
+        self.assertIn("Progres   : 40/100 halaman", clean_output)
+        self.assertIn("Skor      : 8.0", clean_output)
+        self.assertIn("Catatan   : Bagus", clean_output)
 
     def test_show_backlog_hides_optional_fields_when_empty(self):
         user_id = self.create_user()
         self.create_media(user_id, title="Minimal", total_progress=None, progress_unit=None)
 
         _, output = run_cli(show_backlog, user_id)
-
-        self.assertIn("Minimal (Buku)", output)
-        self.assertIn("Progres   : 0/-", output)
-        self.assertNotIn("Skor", output)
-        self.assertNotIn("Catatan", output)
-        self.assertNotIn("Genre", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Minimal (Buku)",clean_output)
+        self.assertIn("Progres   : 0/-", clean_output)
+        self.assertNotIn("Skor", clean_output)
+        self.assertNotIn("Catatan", clean_output)
+        self.assertNotIn("Genre", clean_output)
 
     def test_show_backlog_filters_by_keyword_case_insensitive(self):
         user_id = self.create_user()
@@ -73,8 +81,9 @@ class ShowBacklogTests(DatabaseTestCase):
 
         _, output = run_cli(show_backlog, user_id, keyword="buku")
 
-        self.assertIn("Buku Satu", output)
-        self.assertNotIn("Film Dua", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Buku Satu", clean_output)
+        self.assertNotIn("Film Dua", clean_output)
 
     def test_show_backlog_filters_by_media_type(self):
         user_id = self.create_user()
@@ -82,9 +91,9 @@ class ShowBacklogTests(DatabaseTestCase):
         self.create_media(user_id, title="Film Dua", media_type="Film")
 
         _, output = run_cli(show_backlog, user_id, media_type="Film")
-
-        self.assertIn("Film Dua", output)
-        self.assertNotIn("Buku Satu", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Film Dua", clean_output)
+        self.assertNotIn("Buku Satu", clean_output)
 
     def test_show_backlog_filters_by_status(self):
         user_id = self.create_user()
@@ -92,17 +101,17 @@ class ShowBacklogTests(DatabaseTestCase):
         self.create_media(user_id, title="Film Dua", media_type="Film", status="Selesai")
 
         _, output = run_cli(show_backlog, user_id, status="Selesai")
-
-        self.assertIn("Film Dua", output)
-        self.assertNotIn("Buku Satu", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Film Dua", clean_output)
+        self.assertNotIn("Buku Satu", clean_output)
 
     def test_show_backlog_reports_no_match_for_combined_filters(self):
         user_id = self.create_user()
         self.create_media(user_id, title="Buku Satu", status="Ingin Dinikmati")
 
         _, output = run_cli(show_backlog, user_id, keyword="buku", status="Selesai")
-
-        self.assertIn("Belum ada media yang cocok.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Belum ada media yang cocok.", clean_output)
 
     def test_show_backlog_sorts_priority_ascending(self):
         user_id = self.create_user()
@@ -147,20 +156,20 @@ class ShowDashboardTests(DatabaseTestCase):
         self.create_media(other, status="Ditunda")
 
         _, output = run_cli(show_dashboard, user_id)
-
-        self.assertIn("Total media: 3", output)
-        self.assertIn("Ingin Dinikmati: 1", output)
-        self.assertIn("Sedang Dinikmati: 0", output)
-        self.assertIn("Ditunda: 0", output)
-        self.assertIn("Selesai: 2", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Total media: 3", clean_output)
+        self.assertIn("Ingin Dinikmati: 1", clean_output)
+        self.assertIn("Sedang Dinikmati: 0", clean_output)
+        self.assertIn("Ditunda: 0", clean_output)
+        self.assertIn("Selesai: 2", clean_output)
 
     def test_show_dashboard_with_no_media(self):
         user_id = self.create_user()
 
         _, output = run_cli(show_dashboard, user_id)
-
-        self.assertIn("Total media: 0", output)
-        self.assertIn("Selesai: 0", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Total media: 0", clean_output)
+        self.assertIn("Selesai: 0", clean_output)
 
 
 class ShowHistoryTests(DatabaseTestCase):
@@ -183,18 +192,20 @@ class ShowHistoryTests(DatabaseTestCase):
         )
 
         _, output = run_cli(show_history, user_id)
-
-        self.assertIn("Riwayat Selesai", output)
-        self.assertIn("Selesai A", output)
-        self.assertIn("2024-02-01 10:00:00", output)
-        self.assertNotIn("Belum Selesai", output)
-        self.assertNotIn("Punya Orang Lain", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Riwayat Selesai", clean_output)
+        self.assertIn("Selesai A", clean_output)
+        self.assertIn("2024-02-01 10:00:00", clean_output)
+        self.assertNotIn("Belum Selesai", clean_output)
+        self.assertNotIn("Punya Orang Lain", clean_output)
 
     def test_show_history_when_empty(self):
         user_id = self.create_user()
         _, output = run_cli(show_history, user_id)
 
-        self.assertIn("Belum ada media yang selesai.", output)
+
+        clean_output = strip_ansi(output)
+        self.assertIn("Belum ada media yang selesai.", clean_output)
 
 
 class SearchMediaTests(DatabaseTestCase):
@@ -205,9 +216,9 @@ class SearchMediaTests(DatabaseTestCase):
         self.create_media(user_id, title="Film Dua", media_type="Film")
 
         _, output = run_cli(search_media, user_id, inputs=["dua"])
-
-        self.assertIn("Film Dua", output)
-        self.assertNotIn("Buku Satu", output)
+        clean_output = output
+        self.assertIn("Film Dua", clean_output)
+        self.assertNotIn("Buku Satu", clean_output)
 
 
 class FilterMediaTests(DatabaseTestCase):
@@ -218,9 +229,9 @@ class FilterMediaTests(DatabaseTestCase):
         self.create_media(user_id, title="Film Dua", media_type="Film", status="Selesai")
 
         _, output = run_cli(filter_media, user_id, inputs=["1", "1"])
-
-        self.assertIn("Buku Satu", output)
-        self.assertIn("Film Dua", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Buku Satu", clean_output)
+        self.assertIn("Film Dua", clean_output)
 
     def test_filter_media_filters_by_type(self):
         user_id = self.create_user()
@@ -228,9 +239,9 @@ class FilterMediaTests(DatabaseTestCase):
         self.create_media(user_id, title="Film Dua", media_type="Film")
 
         _, output = run_cli(filter_media, user_id, inputs=["2", "1"])
-
-        self.assertIn("Buku Satu", output)
-        self.assertNotIn("Film Dua", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Buku Satu", clean_output)
+        self.assertNotIn("Film Dua", clean_output)
 
     def test_filter_media_filters_by_status(self):
         user_id = self.create_user()
@@ -238,9 +249,9 @@ class FilterMediaTests(DatabaseTestCase):
         self.create_media(user_id, title="Film Dua", media_type="Film", status="Selesai")
 
         _, output = run_cli(filter_media, user_id, inputs=["1", "5"])
-
-        self.assertIn("Film Dua", output)
-        self.assertNotIn("Buku Satu", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Film Dua", clean_output)
+        self.assertNotIn("Buku Satu", clean_output)
 
 
 class SortMediaTests(DatabaseTestCase):
@@ -266,8 +277,8 @@ class SortMediaTests(DatabaseTestCase):
     def test_sort_media_rejects_invalid_choice(self):
         user_id = self.create_user()
         _, output = run_cli(sort_media, user_id, inputs=["3"])
-
-        self.assertIn("Pilihan tidak valid.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Pilihan tidak valid.", clean_output)
 
 
 class ShowMediaFavoriteTests(DatabaseTestCase):
@@ -278,18 +289,18 @@ class ShowMediaFavoriteTests(DatabaseTestCase):
         self.create_media(user_id, title="Biasa", is_favorite=0)
 
         _, output = run_cli(show_media_favorite, user_id)
-
-        self.assertIn("berikut list media favorite", output)
-        self.assertIn("Favorit (Buku)", output)
-        self.assertNotIn("Biasa", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("berikut list media favorite", clean_output)
+        self.assertIn("Favorit (Buku)", clean_output)
+        self.assertNotIn("Biasa", clean_output)
 
     def test_show_media_favorite_when_empty(self):
         user_id = self.create_user()
         self.create_media(user_id, title="Biasa", is_favorite=0)
 
         _, output = run_cli(show_media_favorite, user_id)
-
-        self.assertIn("Belum ada media favorite.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Belum ada media favorite.", clean_output)
 
 
 class ShowMediaDetailTests(DatabaseTestCase):
@@ -319,23 +330,23 @@ class ShowMediaDetailTests(DatabaseTestCase):
         self.add_progress_history(list_id, 40)
 
         _, output = run_cli(show_media_detail, user_id, inputs=[str(list_id)])
-
-        self.assertIn("Detail Media: Detail Buku", output)
-        self.assertIn("Jenis Media    : Buku", output)
-        self.assertIn("Status         : Sedang Dinikmati", output)
-        self.assertIn("Prioritas      : Tinggi", output)
-        self.assertIn("Favorite       : Ya", output)
-        self.assertIn("Genre          : Action, Drama", output)
-        self.assertIn("Progres        : 40/100 halaman", output)
-        self.assertIn("Skor Pribadi   : 8.5", output)
-        self.assertIn("Status Rilis   : Sudah rilis", output)
-        self.assertIn("Tanggal Rilis  : 2024-01-01", output)
-        self.assertIn("Mulai          : -", output)
-        self.assertIn("Selesai        : -", output)
-        self.assertIn("Deskripsi      : Deskripsi", output)
-        self.assertIn("Catatan        : Catatan", output)
-        self.assertIn(": 10/100 halaman", output)
-        self.assertIn(": 40/100 halaman", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Detail Media: Detail Buku", clean_output)
+        self.assertIn("Jenis Media    : Buku", clean_output)
+        self.assertIn("Status         : Sedang Dinikmati", clean_output)
+        self.assertIn("Prioritas      : Tinggi", clean_output)
+        self.assertIn("Favorite       : Ya",clean_output)
+        self.assertIn("Genre          : Action, Drama", clean_output)
+        self.assertIn("Progres        : 40/100 halaman", clean_output)
+        self.assertIn("Skor Pribadi   : 8.5", clean_output)
+        self.assertIn("Status Rilis   : Sudah rilis", clean_output)
+        self.assertIn("Tanggal Rilis  : 2024-01-01", clean_output)
+        self.assertIn("Mulai          : -", clean_output)
+        self.assertIn("Selesai        : -", clean_output)
+        self.assertIn("Deskripsi      : Deskripsi", clean_output)
+        self.assertIn("Catatan        : Catatan", clean_output)
+        self.assertIn(": 10/100 halaman", clean_output)
+        self.assertIn(": 40/100 halaman", clean_output)
 
     def test_show_media_detail_handles_missing_optional_fields(self):
         user_id = self.create_user()
@@ -349,37 +360,37 @@ class ShowMediaDetailTests(DatabaseTestCase):
         )
 
         _, output = run_cli(show_media_detail, user_id, inputs=[str(list_id)])
-
-        self.assertIn("Prioritas      : -", output)
-        self.assertIn("Favorite       : Tidak", output)
-        self.assertIn("Genre          : -", output)
-        self.assertIn("Progres        : 0/-", output)
-        self.assertIn("Skor Pribadi   : -", output)
-        self.assertIn("Deskripsi      : -", output)
-        self.assertIn("Catatan        : -", output)
-        self.assertIn("Belum ada riwayat perubahan progres.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Prioritas      : -", clean_output)
+        self.assertIn("Favorite       : Tidak", clean_output)
+        self.assertIn("Genre          : -", clean_output)
+        self.assertIn("Progres        : 0/-", clean_output)
+        self.assertIn("Skor Pribadi   : -", clean_output)
+        self.assertIn("Deskripsi      : -", clean_output)
+        self.assertIn("Catatan        : -", clean_output)
+        self.assertIn("Belum ada riwayat perubahan progres.", clean_output)
 
     def test_show_media_detail_when_no_media(self):
         user_id = self.create_user()
         _, output = run_cli(show_media_detail, user_id)
-
-        self.assertIn("Belum ada media di daftar backlog.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Belum ada media di daftar backlog.", clean_output)
 
     def test_show_media_detail_rejects_non_number(self):
         user_id = self.create_user()
         self.create_media(user_id)
 
         _, output = run_cli(show_media_detail, user_id, inputs=["abc"])
-
-        self.assertIn("Nomor media harus berupa angka.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Nomor media harus berupa angka.", clean_output)
 
     def test_show_media_detail_when_not_found(self):
         user_id = self.create_user()
         self.create_media(user_id)
 
         _, output = run_cli(show_media_detail, user_id, inputs=["999"])
-
-        self.assertIn("Media tidak ditemukan.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Media tidak ditemukan.", clean_output)
 
     def test_show_media_detail_cannot_open_other_users_media(self):
         owner = self.create_user()
@@ -388,5 +399,5 @@ class ShowMediaDetailTests(DatabaseTestCase):
         self.create_media(other)
 
         _, output = run_cli(show_media_detail, other, inputs=[str(list_id)])
-
-        self.assertIn("Media tidak ditemukan.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Media tidak ditemukan.", clean_output)

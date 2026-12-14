@@ -11,6 +11,13 @@ from unittest import mock
 import main as app
 
 from .support import DatabaseTestCase, run_cli
+import re
+
+# Tambahkan fungsi bantuan ini di dalam file test_auth.py
+def strip_ansi(text):
+    ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+    return ansi_escape.sub('', text)
+
 
 USER = {"user_id": 1, "name": "Budi"}
 
@@ -26,10 +33,10 @@ class MainMenuTests(DatabaseTestCase):
             mock.patch.object(app, "show_backlog") as show_backlog,
         ):
             _, output = run_cli(app.main_menu, user, inputs=["1", "2", "17"])
-
+        clean_output = strip_ansi(output)
         show_dashboard.assert_called_once_with(user["user_id"])
         show_backlog.assert_called_once_with(user["user_id"])
-        self.assertIn("Logout berhasil.", output)
+        self.assertIn("Logout berhasil.", clean_output)
 
     def test_menu_3_to_6_call_media_features(self):
         """Pilihan 3-6 memanggil tambah, ubah, hapus, dan catat progres."""
@@ -99,15 +106,15 @@ class MainMenuTests(DatabaseTestCase):
         """Pilihan 17 keluar dari menu utama."""
         user = dict(USER)
         _, output = run_cli(app.main_menu, user, inputs=["17"])
-
-        self.assertIn("Logout berhasil.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Logout berhasil.", clean_output)
 
     def test_invalid_choice_shows_message(self):
         """Pilihan yang tidak ada menampilkan pesan error."""
         user = dict(USER)
         _, output = run_cli(app.main_menu, user, inputs=["99", "17"])
-
-        self.assertIn("Pilihan tidak valid.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Pilihan tidak valid.", clean_output)
 
 
 class GuestMenuTests(DatabaseTestCase):
@@ -116,38 +123,38 @@ class GuestMenuTests(DatabaseTestCase):
     def test_guest_menu_shows_dashboard_and_exits(self):
         """Dashboard guest menampilkan semua angka 0, lalu bisa keluar."""
         _, output = run_cli(app.guest_menu, inputs=["1", "15"])
-
-        self.assertIn("Dashboard (Mode Guest)", output)
-        self.assertIn("Total media: 0", output)
-        self.assertIn("Ingin Dinikmati: 0", output)
-        self.assertIn("Sedang Dinikmati: 0", output)
-        self.assertIn("Ditunda: 0", output)
-        self.assertIn("Selesai: 0", output)
-        self.assertIn("Keluar dari Mode Guest.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Dashboard (Mode Guest)", clean_output)
+        self.assertIn("Total media: 0", clean_output)
+        self.assertIn("Ingin Dinikmati: 0", clean_output)
+        self.assertIn("Sedang Dinikmati: 0", clean_output)
+        self.assertIn("Ditunda: 0", clean_output)
+        self.assertIn("Selesai: 0", clean_output)
+        self.assertIn("Keluar dari Mode Guest.", clean_output)
 
     def test_restricted_feature_returns_to_guest_dashboard(self):
         """Fitur terbatas bisa dibatalkan dan kembali ke dashboard guest."""
         _, output = run_cli(app.guest_menu, inputs=["2", "2", "15"])
-
+        clean_output = strip_ansi(output)
         self.assertIn(
-            "Fitur ini hanya tersedia untuk pengguna yang sudah Login.", output
+            "Fitur ini hanya tersedia untuk pengguna yang sudah Login.", clean_output
         )
-        self.assertIn("Keluar dari Mode Guest.", output)
+        self.assertIn("Keluar dari Mode Guest.", clean_output)
 
     def test_restricted_feature_can_go_to_login(self):
         """Fitur terbatas bisa mengarahkan user ke halaman login."""
         _, output = run_cli(app.guest_menu, inputs=["2", "1"])
-
+        clean_output = strip_ansi(output)
         self.assertIn(
-            "Fitur ini hanya tersedia untuk pengguna yang sudah Login.", output
+            "Fitur ini hanya tersedia untuk pengguna yang sudah Login.", clean_output
         )
-        self.assertNotIn("Keluar dari Mode Guest.", output)
+        self.assertNotIn("Keluar dari Mode Guest.", clean_output)
 
     def test_guest_menu_rejects_invalid_choice(self):
         """Pilihan guest yang tidak ada menampilkan pesan error."""
         _, output = run_cli(app.guest_menu, inputs=["salah", "15"])
-
-        self.assertIn("Pilihan tidak valid.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Pilihan tidak valid.", clean_output)
 
 
 class GenreMenuTests(DatabaseTestCase):
@@ -170,8 +177,8 @@ class GenreMenuTests(DatabaseTestCase):
     def test_genre_menu_rejects_invalid_choice(self):
         """Pilihan genre yang tidak ada menampilkan pesan error."""
         _, output = run_cli(app.genre_menu, inputs=["x", "4"])
-
-        self.assertIn("Pilihan tidak valid.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Pilihan tidak valid.", clean_output)
 
 
 class ProfileMenuTests(DatabaseTestCase):
@@ -199,15 +206,16 @@ class ProfileMenuTests(DatabaseTestCase):
         edit_profile.assert_called_once_with(user)
         change_password.assert_called_once_with(updated)
         self.assertIs(result, updated)
-        self.assertIn("Ubah Profil", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Ubah Profil", clean_output)
 
     def test_profile_menu_rejects_invalid_choice(self):
         """Pilihan profil yang tidak ada menampilkan pesan error."""
         user = dict(USER)
         with mock.patch.object(app, "show_profile") as show_profile:
             _, output = run_cli(app.profile_menu, user, inputs=["x", "0"])
-
-        self.assertIn("Pilihan tidak valid.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Pilihan tidak valid.", clean_output)
         self.assertIsNotNone(show_profile)
 
     def test_profile_menu_returns_updated_user(self):
@@ -250,7 +258,8 @@ class LoginMenuTests(DatabaseTestCase):
         main_menu.assert_called_once_with(user)
         guest_login.assert_called_once_with()
         guest_menu.assert_called_once_with()
-        self.assertIn("Terima kasih!", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Terima kasih!", clean_output)
 
     def test_login_menu_skips_main_menu_when_login_fails(self):
         """Kalau login gagal, menu utama tidak dibuka."""
@@ -266,8 +275,8 @@ class LoginMenuTests(DatabaseTestCase):
     def test_login_menu_rejects_invalid_choice(self):
         """Pilihan menu login yang tidak ada menampilkan pesan error."""
         _, output = run_cli(app.login_menu, inputs=["x", "4"])
-
-        self.assertIn("Pilihan tidak valid.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Pilihan tidak valid.", clean_output)
 
 
 class MainFunctionTests(DatabaseTestCase):
@@ -292,6 +301,6 @@ class MainFunctionTests(DatabaseTestCase):
         ):
             create_tables.side_effect = sqlite3.Error("boom")
             _, output = run_cli(app.main)
-
-        self.assertIn("Database error: boom", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Database error: boom", clean_output)
         login_menu.assert_not_called()

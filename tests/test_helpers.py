@@ -14,6 +14,12 @@ from helpers import (
 )
 
 from .support import run_cli
+import re
+
+# Tambahkan fungsi bantuan ini di dalam file test_auth.py
+def strip_ansi(text):
+    ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+    return ansi_escape.sub('', text)
 
 
 class ChooseFromListTests(unittest.TestCase):
@@ -55,9 +61,9 @@ class ChooseOptionWithKeepTests(unittest.TestCase):
             "A",
             inputs=["x", "9", "2"],
         )
-
+        clean_output = strip_ansi(output)
         self.assertEqual(result, "B")
-        self.assertEqual(output.count("Pilihan tidak valid."), 2)
+        self.assertEqual(clean_output.count("Pilihan tidak valid."), 2)
 
 
 class AskNumberTests(unittest.TestCase):
@@ -76,7 +82,8 @@ class AskNumberTests(unittest.TestCase):
         result, output = run_cli(ask_number, "Angka: ", inputs=["abc", "7"])
 
         self.assertEqual(result, 7)
-        self.assertIn("Masukkan angka yang benar.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Masukkan angka yang benar.", clean_output)
 
 
 class AskScoreWithKeepTests(unittest.TestCase):
@@ -100,7 +107,8 @@ class AskScoreWithKeepTests(unittest.TestCase):
         result, output = run_cli(ask_score_with_keep, "Skor", None, inputs=["abc", "3"])
 
         self.assertEqual(result, 3.0)
-        self.assertIn("Masukkan angka yang benar.", output)
+        clean_output = strip_ansi(output)
+        self.assertIn("Masukkan angka yang benar.", clean_output)
 
 
 class InputWithKeepTests(unittest.TestCase):
