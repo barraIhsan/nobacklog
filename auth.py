@@ -163,7 +163,7 @@ def change_password(user):
             return
 
         if current["password_hash"] != hash_password(old_password):
-            consoleTheme.rint("[err]Password lama salah.[/err]")
+            consoleTheme.print("[err]Password lama salah.[/err]")
             return
 
         if len(new_password) < 6:
